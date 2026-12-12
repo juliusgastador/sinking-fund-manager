@@ -1026,57 +1026,57 @@ window.addEventListener("load", initializeGoogleSignIn);
     );
   }
 
-  function loadDashboard() {
-    const button = document.getElementById("refreshBtn");
-    const errorBox = document.getElementById("errorBox");
+ 
+// Load dashboard data through the secure Cloudflare Worker.
+async function loadDashboard() {
+  const button = document.getElementById("refreshBtn");
+  const errorBox = document.getElementById("errorBox");
 
-    button.disabled = true;
-    button.textContent = "Loading...";
-    errorBox.style.display = "none";
+  button.disabled = true;
+  button.textContent = "Loading...";
+  errorBox.style.display = "none";
 
-    google.script.run
-      .withSuccessHandler(function(data) {
+  try {
+    const data = await window.apiRequest("getDashboard", {
+      idToken: googleIdToken
+    });
 
-        document.getElementById("totalCash").textContent =
-          money(data.totalCash);
+    document.getElementById("totalCash").textContent =
+      money(data.totalCash);
 
-        document.getElementById("outstanding").textContent =
-          money(data.outstanding);
+    document.getElementById("outstanding").textContent =
+      money(data.outstanding);
 
-        document.getElementById("totalRemaining").textContent =
-          money(data.totalRemaining);
+    document.getElementById("totalRemaining").textContent =
+      money(data.totalRemaining);
 
-        document.getElementById("totalMembers").textContent =
-          data.totalMembers;
+    document.getElementById("totalMembers").textContent =
+      data.totalMembers;
 
-        document.getElementById("dailyTarget").textContent =
-          money(data.dailyTarget);
-        
-        renderMembers(data.members || []);
-        renderTransactions(data.recentTransactions || []);
-        renderMonthlyEmailNotification(data.monthlyEmailStatus);
-        loadMemberEmailStatuses();
+    document.getElementById("dailyTarget").textContent =
+      money(data.dailyTarget);
 
-        document.getElementById("updatedAt").textContent =
-          "Last updated: " + data.updatedAt;
+    renderMembers(data.members || []);
+    renderTransactions(data.recentTransactions || []);
+    renderMonthlyEmailNotification(data.monthlyEmailStatus);
 
-        button.disabled = false;
-        button.textContent = "Refresh";
+    loadMemberEmailStatuses();
 
-      })
-      .withFailureHandler(function(error) {
+    document.getElementById("updatedAt").textContent =
+      "Last updated: " + data.updatedAt;
 
-        errorBox.textContent =
-          "Unable to load dashboard: " + error.message;
+  } catch (error) {
+    errorBox.textContent =
+      "Unable to load dashboard: " + error.message;
 
-        errorBox.style.display = "block";
+    errorBox.style.display = "block";
 
-        button.disabled = false;
-        button.textContent = "Refresh";
-
-      })
-      .getWebsiteDashboardData(googleIdToken);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh";
   }
+}
+
   
   function renderMonthlyEmailNotification(status) {
     const box = document.getElementById("monthlyEmailNotification");
