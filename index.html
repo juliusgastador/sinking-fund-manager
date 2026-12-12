@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,10 +6,29 @@
 
   <title>Sinking Fund Manager</title>
 
-  <meta
-    name="description"
-    content="Sinking Fund Manager Dashboard"
-  >
+  <meta name="description" content="Sinking Fund Manager Dashboard">
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #202124;
+    }
+    .card {
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .error { color: #b3261e; }
+    .hidden { display: none; }
+    button { padding: 8px 14px; cursor: pointer; }
+  </style>
 </head>
 
 <body>
@@ -18,26 +36,81 @@
   <main>
     <h1>Sinking Fund Manager</h1>
     <p id="connection-status">Checking backend connection...</p>
+
+    <!-- Shown when signed out -->
+    <section id="login-section" class="card">
+      <p>Administrator sign-in</p>
+      <div id="google-button"></div>
+      <p id="login-error" class="error"></p>
+    </section>
+
+    <!-- Shown after a successful administrator sign-in -->
+    <section id="app-section" class="card hidden">
+      <p>Signed in as <strong id="user-email"></strong></p>
+      <p>Dashboard is coming in the next step.</p>
+      <button id="signout-button" type="button">Sign out</button>
+    </section>
   </main>
 
   <script type="module">
     import { testBackendConnection } from "./api.js";
+    import { initAuth, signOut } from "./auth.js";
 
-    const statusElement =
-      document.getElementById("connection-status");
+    const statusElement = document.getElementById("connection-status");
+    const loginSection = document.getElementById("login-section");
+    const appSection = document.getElementById("app-section");
+    const loginError = document.getElementById("login-error");
+    const userEmail = document.getElementById("user-email");
 
-    async function initializeApp() {
+    // Show the signed-in screen.
+    function showSignedIn(user) {
+      loginError.textContent = "";
+      userEmail.textContent = user.email;
+      loginSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+    }
+
+    // Show the sign-in screen.
+    function showSignedOut() {
+      userEmail.textContent = "";
+      appSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+    }
+
+    // Show an error message on the sign-in screen.
+    function showError(error) {
+      showSignedOut();
+      loginError.textContent = error.message || "Sign-in failed.";
+    }
+
+    // Check the backend connection.
+    async function checkConnection() {
       try {
         const result = await testBackendConnection();
-
-        statusElement.textContent =
-          result.message || "Backend connected.";
-
+        statusElement.textContent = result.message || "Backend connected.";
       } catch (error) {
-        statusElement.textContent =
-          "Connection failed: " + error.message;
+        statusElement.textContent = "Connection failed: " + error.message;
       }
     }
+
+    async function initializeApp() {
+      checkConnection();
+
+      try {
+        await initAuth({
+          buttonContainerId: "google-button",
+          onSignedIn: showSignedIn,
+          onSignedOut: showSignedOut,
+          onError: showError
+        });
+      } catch (error) {
+        showError(error);
+      }
+    }
+
+    document
+      .getElementById("signout-button")
+      .addEventListener("click", signOut);
 
     initializeApp();
   </script>
