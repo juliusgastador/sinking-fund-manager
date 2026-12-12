@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Sinking Fund Manager</title>
+
+  <meta
+    name="description"
+    content="Sinking Fund Manager Dashboard"
+  >
+</head>
+
+<body>
+
+  <main>
+    <h1>Sinking Fund Manager</h1>
+    <p id="connection-status">Checking backend connection...</p>
+  </main>
+
+  <script type="module">
+    import { testBackendConnection } from "./api.js";
+
+    const statusElement =
+      document.getElementById("connection-status");
+
+    async function initializeApp() {
+      try {
+        const result = await testBackendConnection();
+
+        statusElement.textContent =
+          result.message || "Backend connected.";
+
+      } catch (error) {
+        statusElement.textContent =
+          "Connection failed: " + error.message;
+      }
+    }
+
+    initializeApp();
+  </script>
+
+</body>
+</html>
