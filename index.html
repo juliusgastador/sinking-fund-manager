@@ -14,7 +14,7 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      max-width: 480px;
+      max-width: 760px;
       margin: 40px auto;
       padding: 0 16px;
       color: #202124;
@@ -26,8 +26,29 @@
       margin-top: 16px;
     }
     .error { color: #b3261e; }
+    .muted { color: #5f6368; font-size: 0.9em; }
     .hidden { display: none; }
     button { padding: 8px 14px; cursor: pointer; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .summary-card {
+      background: #f4f7f6;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .summary-label { font-size: 0.8em; color: #5f6368; }
+    .summary-value { font-size: 1.15em; font-weight: bold; margin-top: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    th { background: #16865b; color: #fff; text-align: left; padding: 8px; }
+    td { padding: 7px 8px; border-bottom: 1px solid #e5e5e5; }
+    h3 { margin-bottom: 8px; }
   </style>
 </head>
 
@@ -46,33 +67,45 @@
 
     <!-- Shown after a successful administrator sign-in -->
     <section id="app-section" class="card hidden">
-      <p>Signed in as <strong id="user-email"></strong></p>
-      <p>Dashboard is coming in the next step.</p>
-      <button id="signout-button" type="button">Sign out</button>
+      <div class="toolbar">
+        <span>Signed in as <strong id="user-email"></strong></span>
+        <button id="refresh-button" type="button">Refresh</button>
+        <button id="signout-button" type="button">Sign out</button>
+      </div>
+
+      <p id="dashboard-status" class="muted"></p>
+      <div id="dashboard"></div>
     </section>
   </main>
 
   <script type="module">
     import { testBackendConnection } from "./api.js";
     import { initAuth, signOut } from "./auth.js";
+    import { loadAndRenderDashboard } from "./dashboard.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
     const appSection = document.getElementById("app-section");
     const loginError = document.getElementById("login-error");
     const userEmail = document.getElementById("user-email");
+    const dashboardContainer = document.getElementById("dashboard");
+    const dashboardStatus = document.getElementById("dashboard-status");
+    const refreshButton = document.getElementById("refresh-button");
 
-    // Show the signed-in screen.
+    // Show the signed-in screen and load the dashboard.
     function showSignedIn(user) {
       loginError.textContent = "";
       userEmail.textContent = user.email;
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
+      refreshDashboard();
     }
 
     // Show the sign-in screen.
     function showSignedOut() {
       userEmail.textContent = "";
+      dashboardContainer.replaceChildren();
+      dashboardStatus.textContent = "";
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
     }
@@ -81,6 +114,30 @@
     function showError(error) {
       showSignedOut();
       loginError.textContent = error.message || "Sign-in failed.";
+    }
+
+    // Load the dashboard. Sign out if the login has expired.
+    async function refreshDashboard() {
+      dashboardStatus.textContent = "Loading dashboard...";
+      refreshButton.disabled = true;
+
+      try {
+        await loadAndRenderDashboard(dashboardContainer);
+        dashboardStatus.textContent = "";
+
+      } catch (error) {
+        const message = error.message || "Could not load the dashboard.";
+
+        if (/sign in|expired|authorized/i.test(message)) {
+          signOut();
+          loginError.textContent = message;
+        } else {
+          dashboardStatus.textContent = message;
+        }
+
+      } finally {
+        refreshButton.disabled = false;
+      }
     }
 
     // Check the backend connection.
@@ -108,9 +165,8 @@
       }
     }
 
-    document
-      .getElementById("signout-button")
-      .addEventListener("click", signOut);
+    refreshButton.addEventListener("click", refreshDashboard);
+    document.getElementById("signout-button").addEventListener("click", signOut);
 
     initializeApp();
   </script>
