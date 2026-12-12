@@ -1,0 +1,1620 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #263238;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 25px;
+    }
+
+    .header p {
+      color: #718096;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    button {
+      border: none;
+      background: #1b4332;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000008;
+    }
+
+    .card p {
+      color: #718096;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 25px;
+      color: #1b4332;
+    }
+
+    .section {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000008;
+      overflow-x: auto;
+    }
+
+    .section h3 {
+      margin-bottom: 15px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 10px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+    }
+
+    th, td {
+      padding: 13px 10px;
+      border-bottom: 1px solid #edf0f2;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      color: #718096;
+      background: #f8fafc;
+    }
+
+    .updated {
+      color: #718096;
+      font-size: 12px;
+      margin-top: 15px;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      display: none;
+    }
+    
+    
+    .payment-section {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000008;
+      margin-bottom: 25px;
+    }
+
+    .payment-section h3 {
+      margin-bottom: 18px;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #475569;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .payment-actions {
+      margin-top: 18px;
+    }
+
+    .payment-actions button {
+      min-width: 150px;
+    }
+
+    .payment-message {
+      display: none;
+      margin-top: 15px;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: pre-line;
+    }
+
+    .payment-success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .payment-error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .payment-hint {
+      color: #718096;
+      font-size: 12px;
+    }
+
+    @media(max-width: 600px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    @media(max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 21px;
+      }
+
+      .card h2 {
+        font-size: 23px;
+      }
+    }
+
+        /* Members List */
+    .members-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .member-button {
+      width: 100%;
+      text-align: left;
+      background: #f1f5f9;
+      color: #1b4332;
+      border: 1px solid #e2e8f0;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .member-button:hover {
+      background: #dcfce7;
+    }
+
+    /* History Popup */
+    .history-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .history-content {
+      background: white;
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 22px;
+      border-radius: 12px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .history-actions {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     flex-wrap: wrap;
+    }
+
+    .print-btn {
+      background: #1b4332;
+    }
+
+    .pdf-btn {
+      background: #2563a5;
+    }
+
+    .close-btn {
+     background: #64748b;
+    }
+
+    .history-actions button {
+      adding: 9px 12px;
+      font-size: 12px;
+    }
+
+    @media(max-width: 600px) {
+      .history-header {
+       align-items: flex-start;
+       flex-direction: column;
+      }
+
+      .history-actions {
+        width: 100%;
+      }
+
+      .history-actions button {
+        flex: 1;
+      }
+    }
+
+    .history-header h2 {
+      font-size: 20px;
+      color: #1b4332;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      min-width: 600px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 11px 9px;
+      border-bottom: 1px solid #edf0f2;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .history-table th {
+      background: #f1f5f9;
+    }
+
+    .history-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .history-summary div {
+      background: #f1f5f9;
+      padding: 13px;
+      border-radius: 8px;
+    }
+
+    .history-summary p {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+
+    .history-summary strong {
+      color: #1b4332;
+      font-size: 17px;
+    }
+
+    @media(max-width: 600px) {
+      .members-list {
+        grid-template-columns: 1fr;
+      }
+
+      .history-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .history-content {
+        padding: 15px;
+        margin: 10px auto;
+      }
+    }
+    
+    /* Monthly Email Notification */
+   .email-notification {
+     background: white;
+     border: 1px solid #e2e8f0;
+     border-left: 5px solid #16a34a;
+     border-radius: 12px;
+     padding: 18px 20px;
+     margin-bottom: 20px;
+     box-shadow: 0 2px 8px #00000008;
+    }
+
+    .email-notification h3 {
+     font-size: 16px;
+     color: #1b4332;
+     margin-bottom: 10px;
+    }
+
+   .email-notification p {
+     font-size: 14px;
+     font-weight: bold;
+     color: #166534;
+     margin-bottom: 8px;
+    }
+
+   .email-notification #emailDetails {
+     font-size: 13px;
+     color: #64748b;
+     line-height: 1.8;
+    }
+
+   .email-notification.warning {
+      border-left-color: #dc2626;
+    }
+
+   .email-notification.warning p {
+     color: #b91c1c;
+    }
+
+   .email-notification.empty {
+     border-left-color: #94a3b8;
+    }
+
+   .email-notification.empty p {
+     color: #64748b;
+    }
+  </style>
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+</head>
+
+<body>
+
+<!-- Google Login Screen -->
+<div id="loginScreen" style="
+  max-width: 420px;
+  margin: 100px auto;
+  padding: 35px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+">
+
+  <h2>Sinking Fund Manager</h2>
+  <p>Please sign in with your authorized Google account.</p>
+
+  <div id="googleSignInButton"
+       style="display:flex; justify-content:center; margin-top:25px;">
+  </div>
+
+  <p id="loginMessage"
+     style="color:#dc2626; font-size:13px;">
+  </p>
+
+</div>
+
+<!-- Main Dashboard -->
+<div class="container" id="appContainer" style="display:none;">
+
+  <div class="header">
+    <div>
+      <h1>Sinking Fund Manager</h1>
+      <p>Fund Monitoring Dashboard</p>
+    </div>
+
+    <div class="header-right">
+      <span class="status">ACTIVE</span>
+      <button id="refreshBtn" onclick="loadDashboard()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div id="errorBox" class="error"></div>
+
+  <div id="monthlyEmailNotification" class="email-notification">
+    <h3>Monthly Email Statements</h3>
+    <p id="emailStatus">Loading email status...</p>
+    <div id="emailDetails"></div>
+  </div>
+
+  <div class="section" id="memberEmailSection" style="margin-bottom: 25px;">
+    <h3>Member Email Monitoring</h3>
+
+    <div class="form-group" style="max-width: 250px; margin-bottom: 18px;">
+      <label for="emailReportMonth">Reporting Month</label>
+      <input type="month" id="emailReportMonth">
+    </div>
+
+    <div id="memberEmailList">
+      <div class="empty">Loading member email status...</div>
+    </div>
+
+    <div id="manualEmailMessage" class="payment-message"></div>
+  </div>
+
+
+  <div class="cards">
+
+    <div class="card">
+      <p>Total Cash Received</p>
+      <h2 id="totalCash">Loading...</h2>
+    </div>
+
+    <div class="card">
+      <p>Outstanding Balance</p>
+      <h2 id="outstanding">Loading...</h2>
+    </div>
+
+    <div class="card">
+      <p>Total Members</p>
+      <h2 id="totalMembers">Loading...</h2>
+    </div>
+
+    <div class="card">
+      <p>Daily Collection Target</p>
+      <h2 id="dailyTarget">Loading...</h2>
+    </div>
+
+    <div class="card">
+      <p>Total Remaining Contributions</p>
+      <h2 id="totalRemaining">Loading...</h2>
+    </div>
+
+  </div>
+
+
+  <div class="payment-section">
+    <h3>Record New Payment</h3>
+
+    <form id="paymentForm">
+
+      <div class="payment-grid">
+
+        <div class="form-group">
+          <label for="paymentMember">Select Member</label>
+          <select id="paymentMember" required>
+            <option value="">Loading members...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentType">Payment Type</label>
+          <select id="paymentType" required>
+            <option value="Daily">Daily Payment</option>
+            <option value="Advance">Advance Payment</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="receivedDate">Date Received</label>
+          <input type="date" id="receivedDate" required>
+        </div>
+
+        <div class="form-group" id="dailyDateGroup">
+          <label for="paymentDate">Contribution Date</label>
+          <input type="date" id="paymentDate">
+        </div>
+
+        <div class="form-group" id="startDateGroup" style="display:none;">
+          <label for="startDate">Coverage Start Date</label>
+          <input type="date" id="startDate">
+        </div>
+
+        <div class="form-group" id="endDateGroup" style="display:none;">
+          <label for="endDate">Coverage End Date</label>
+          <input type="date" id="endDate">
+        </div>
+
+        <div class="form-group">
+          <label for="paymentAmount">Amount Received (₱)</label>
+          <input
+            type="number"
+            id="paymentAmount"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter amount"
+            required
+          >
+          <span class="payment-hint" id="amountHint">
+            Enter the amount received.
+          </span>
+        </div>
+
+      </div>
+
+      <div class="payment-actions">
+        <button type="submit" id="submitPaymentBtn">
+          Submit Payment
+        </button>
+      </div>
+
+      <div id="paymentMessage" class="payment-message"></div>
+
+    </form>
+  </div>
+
+  <div class="section" style="margin-bottom: 25px;">
+    <h3>Members</h3>
+
+    <div id="membersList" class="empty">
+      Loading members...
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Recent Transactions</h3>
+
+    <div id="transactions">
+      <div class="empty">Loading transactions...</div>
+    </div>
+
+    <div class="updated" id="updatedAt"></div>
+  </div>
+  
+    <!-- Member Contribution History Popup -->
+  <div id="historyModal" class="history-modal">
+    <div class="history-content">
+
+      <div class="history-header">
+        <h2 id="historyTitle">Member History</h2>
+
+        <div class="history-actions">
+          <button type="button" class="print-btn" onclick="printMemberHistory()">
+           🖨️ Print
+          </button>
+
+          <button type="button" class="pdf-btn" onclick="printMemberHistory()">
+           📄 Save as PDF
+          </button>
+
+          <button type="button" class="close-btn" onclick="closeMemberHistory()">
+           Close
+          </button>
+        </div>
+      </div>
+
+      <div id="historyBody">
+        Loading contribution history...
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  let paymentMembers = [];
+
+
+  // Google authentication state.
+  let googleIdToken = "";
+  let dashboardRefreshTimer = null;
+
+  // Initialize Google Sign-In after the page and Google library load.
+  function initializeGoogleSignIn() {
+
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    document.getElementById("loginMessage").textContent =
+      "Google Sign-In could not load. Please refresh the page.";
+    return;
+  }
+
+  google.accounts.id.initialize({
+    client_id: "309035140186-k751m871d9o7hh04l13v5qqedkbnb8d1.apps.googleusercontent.com",
+    callback: handleGoogleLogin
+  });
+
+  google.accounts.id.renderButton(
+    document.getElementById("googleSignInButton"),
+    {
+      theme: "outline",
+      size: "large",
+      shape: "rectangular",
+      text: "signin_with",
+      width: 250
+    }
+  );
+}
+
+// Verify the Google account with Apps Script.
+function handleGoogleLogin(response) {
+
+  const message = document.getElementById("loginMessage");
+
+  if (!response || !response.credential) {
+    message.textContent = "Google login failed. Please try again.";
+    return;
+  }
+
+  googleIdToken = response.credential;
+  message.style.color = "#64748b";
+  message.textContent = "Verifying your Google account...";
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+
+      if (!result || result.authorized !== true) {
+        googleIdToken = "";
+        message.style.color = "#dc2626";
+        message.textContent = "This account is not authorized.";
+        return;
+      }
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+
+      startDashboard();
+    })
+    .withFailureHandler(function(error) {
+
+      googleIdToken = "";
+      message.style.color = "#dc2626";
+      message.textContent =
+        "Login failed: " + (error.message || "Access denied.");
+
+    })
+    .verifyAdminLogin(googleIdToken);
+}
+
+// Start dashboard only after successful login.
+function startDashboard() {
+
+  loadPaymentMembers();
+  updatePaymentFields();
+
+  document.getElementById("receivedDate").value =
+    getLocalDateString();
+
+  loadDashboard();
+
+  if (dashboardRefreshTimer) {
+    clearInterval(dashboardRefreshTimer);
+  }
+
+  dashboardRefreshTimer = setInterval(loadDashboard, 60000);
+}
+
+// Initialize the login button when the page is ready.
+window.addEventListener("load", initializeGoogleSignIn);
+
+  // Load members for payment dropdown.
+  function loadPaymentMembers() {
+    const select = document.getElementById("paymentMember");
+
+    google.script.run
+      .withSuccessHandler(function(data) {
+        paymentMembers = data.members || [];
+
+        select.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select member";
+        select.appendChild(placeholder);
+
+        paymentMembers.forEach(function(member) {
+          const option = document.createElement("option");
+          option.value = member.name;
+          option.textContent = member.name;
+          select.appendChild(option);
+        });
+      })
+      .withFailureHandler(function(error) {
+        select.replaceChildren();
+
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Unable to load members";
+        select.appendChild(option);
+
+        showPaymentMessage(error.message, false);
+      })
+      .getWebsitePaymentFormData(googleIdToken);
+  }
+
+  // Show the correct date fields.
+  function updatePaymentFields() {
+    const type = document.getElementById("paymentType").value;
+
+    const dailyGroup = document.getElementById("dailyDateGroup");
+    const startGroup = document.getElementById("startDateGroup");
+    const endGroup = document.getElementById("endDateGroup");
+
+    const dailyDate = document.getElementById("paymentDate");
+    const startDate = document.getElementById("startDate");
+    const endDate = document.getElementById("endDate");
+
+    if (type === "Daily") {
+      dailyGroup.style.display = "flex";
+      startGroup.style.display = "none";
+      endGroup.style.display = "none";
+
+      dailyDate.required = true;
+      startDate.required = false;
+      endDate.required = false;
+    } else {
+      dailyGroup.style.display = "none";
+      startGroup.style.display = "flex";
+      endGroup.style.display = "flex";
+
+      dailyDate.required = false;
+      startDate.required = true;
+      endDate.required = true;
+    }
+
+    updateExpectedAmount();
+  }
+
+  // Calculate expected amount automatically.
+  function updateExpectedAmount() {
+    const memberName = document.getElementById("paymentMember").value;
+    const type = document.getElementById("paymentType").value;
+
+    const member = paymentMembers.find(
+      item => item.name === memberName
+    );
+
+    const amountInput = document.getElementById("paymentAmount");
+    const hint = document.getElementById("amountHint");
+
+    if (!member) {
+      hint.textContent = "Select a member first.";
+      return;
+    }
+
+    let expected = 0;
+
+    if (type === "Daily") {
+      expected = member.dailyRate;
+
+      hint.textContent =
+        "Expected daily contribution: " + money(expected);
+
+    } else {
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+
+      if (!start || !end) {
+        hint.textContent = "Select coverage dates first.";
+        return;
+      }
+
+      const startDate = new Date(start + "T00:00:00");
+      const endDate = new Date(end + "T00:00:00");
+
+      const days = Math.round(
+        (endDate - startDate) / 86400000
+      ) + 1;
+
+      if (days <= 0) {
+        hint.textContent = "Invalid coverage date range.";
+        return;
+      }
+
+      expected = days * member.dailyRate;
+
+      hint.textContent =
+        days + " days × " + money(member.dailyRate) +
+        " = " + money(expected);
+    }
+
+    amountInput.value = expected.toFixed(2);
+  }
+
+
+  // Submit payment to Apps Script.
+  document.getElementById("paymentForm")
+    .addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      const button = document.getElementById("submitPaymentBtn");
+      const message = document.getElementById("paymentMessage");
+
+      const formData = {
+        member: document.getElementById("paymentMember").value,
+        paymentType: document.getElementById("paymentType").value,
+        receivedDate: document.getElementById("receivedDate").value,
+        paymentDate: document.getElementById("paymentDate").value,
+        startDate: document.getElementById("startDate").value,
+        endDate: document.getElementById("endDate").value,
+        amount: document.getElementById("paymentAmount").value
+      };
+
+      if (!formData.member || !formData.receivedDate) {
+        showPaymentMessage(
+          "Please complete all required fields.",
+          false
+        );
+        return;
+      }
+
+      if (formData.paymentType === "Daily" && !formData.paymentDate) {
+        showPaymentMessage("Please select contribution date.", false);
+        return;
+      }
+
+      if (
+        formData.paymentType === "Advance" &&
+        (!formData.startDate || !formData.endDate)
+      ) {
+        showPaymentMessage("Please select coverage dates.", false);
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Processing...";
+      message.style.display = "none";
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+
+          showPaymentMessage(result, true);
+
+          document.getElementById("paymentForm").reset();
+
+          document.getElementById("receivedDate").value =
+            new Date().toLocaleDateString("en-CA");
+
+          updatePaymentFields();
+
+          button.disabled = false;
+          button.textContent = "Submit Payment";
+
+          loadDashboard();
+
+        })
+        .withFailureHandler(function(error) {
+
+          showPaymentMessage(
+            error && error.message
+             ? error.message
+             : "Payment failed. Please check Apps Script Executions.",
+            false
+          );
+
+          document.getElementById("paymentMessage").style.display = "block";
+
+          button.disabled = false;
+          button.textContent = "Submit Payment";
+
+        })
+        .submitWebsitePayment(formData, googleIdToken);
+    });
+
+
+  // Display payment messages.
+  function showPaymentMessage(message, success) {
+    const box = document.getElementById("paymentMessage");
+
+    box.textContent = message;
+    box.className = "payment-message " +
+      (success ? "payment-success" : "payment-error");
+  }
+
+  // Connect form events.
+  document.getElementById("paymentType")
+    .addEventListener("change", updatePaymentFields);
+
+  document.getElementById("paymentMember")
+    .addEventListener("change", updateExpectedAmount);
+
+  document.getElementById("startDate")
+    .addEventListener("change", updateExpectedAmount);
+
+  document.getElementById("endDate")
+    .addEventListener("change", updateExpectedAmount);
+
+  // Set today's date as the received date.
+  function getLocalDateString() {
+    const now = new Date();
+    const localDate = new Date(
+      now.getTime() - now.getTimezoneOffset() * 60000
+    );
+
+    return localDate.toISOString().slice(0, 10);
+  }
+
+  document.getElementById("receivedDate").value =
+    getLocalDateString();
+
+
+
+  function money(value) {
+    return Number(value || 0).toLocaleString(
+      "en-PH",
+      {
+        style: "currency",
+        currency: "PHP",
+        minimumFractionDigits: 2
+      }
+    );
+  }
+
+  function loadDashboard() {
+    const button = document.getElementById("refreshBtn");
+    const errorBox = document.getElementById("errorBox");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    errorBox.style.display = "none";
+
+    google.script.run
+      .withSuccessHandler(function(data) {
+
+        document.getElementById("totalCash").textContent =
+          money(data.totalCash);
+
+        document.getElementById("outstanding").textContent =
+          money(data.outstanding);
+
+        document.getElementById("totalRemaining").textContent =
+          money(data.totalRemaining);
+
+        document.getElementById("totalMembers").textContent =
+          data.totalMembers;
+
+        document.getElementById("dailyTarget").textContent =
+          money(data.dailyTarget);
+        
+        renderMembers(data.members || []);
+        renderTransactions(data.recentTransactions || []);
+        renderMonthlyEmailNotification(data.monthlyEmailStatus);
+        loadMemberEmailStatuses();
+
+        document.getElementById("updatedAt").textContent =
+          "Last updated: " + data.updatedAt;
+
+        button.disabled = false;
+        button.textContent = "Refresh";
+
+      })
+      .withFailureHandler(function(error) {
+
+        errorBox.textContent =
+          "Unable to load dashboard: " + error.message;
+
+        errorBox.style.display = "block";
+
+        button.disabled = false;
+        button.textContent = "Refresh";
+
+      })
+      .getWebsiteDashboardData(googleIdToken);
+  }
+  
+  function renderMonthlyEmailNotification(status) {
+    const box = document.getElementById("monthlyEmailNotification");
+    const statusText = document.getElementById("emailStatus");
+    const details = document.getElementById("emailDetails");
+
+    if (!status) {
+      box.className = "email-notification empty";
+      statusText.textContent = "No monthly email records yet.";
+      details.textContent = "";
+      return;
+    }
+
+    box.className = status.failed > 0
+    ? "email-notification warning"
+    : "email-notification";
+
+    statusText.textContent = status.failed > 0
+    ? "Attention: Some emails failed."
+    : "Monthly statements sent successfully.";
+
+    details.textContent =
+    "Reporting Month: " + status.reportingMonth +
+    " | Sent At: " + status.sentAt +
+    " | Successful: " + status.successful +
+    " | Failed: " + status.failed;
+  }
+
+
+  function loadMemberEmailStatuses() {
+    const monthInput = document.getElementById("emailReportMonth");
+    const container = document.getElementById("memberEmailList");
+
+    if (!monthInput.value) {
+      const now = new Date();
+      monthInput.value =
+      now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    const parts = monthInput.value.split("-");
+
+    container.textContent = "Loading member email status...";
+
+    google.script.run
+    .withSuccessHandler(function(data) {
+      renderMemberEmailStatuses(data.members || [], parts);
+    })
+    .withFailureHandler(function(error) {
+      container.textContent =
+        "Unable to load email statuses: " + error.message;
+    })
+    .getMonthlyMemberEmailStatuses(
+      Number(parts[0]),
+      Number(parts[1]),
+      googleIdToken
+    );
+  }
+
+
+  function renderMemberEmailStatuses(members, parts) {
+    const container = document.getElementById("memberEmailList");
+    container.replaceChildren();
+
+    if (!members.length) {
+      container.textContent = "No members found.";
+      return;
+    }
+
+    members.forEach(function(member) {
+     const row = document.createElement("div");
+
+     row.style.display = "flex";
+     row.style.justifyContent = "space-between";
+     row.style.alignItems = "center";
+     row.style.gap = "12px";
+     row.style.padding = "14px 0";
+     row.style.borderBottom = "1px solid #edf0f2";
+     row.style.flexWrap = "wrap";
+
+     const info = document.createElement("div");
+
+     const name = document.createElement("strong");
+     name.textContent = member.name;
+
+     const status = document.createElement("div");
+     status.style.fontSize = "12px";
+     status.style.marginTop = "5px";
+
+     status.textContent = member.status;
+
+     if (member.status === "SENT" || member.status === "TEST SENT") {
+       status.style.color = "#15803d";
+       } else if (member.status === "FAILED") {
+       status.style.color = "#dc2626";
+       } else {
+       status.style.color = "#64748b";
+      }
+
+      info.append(name, status);
+
+      if (member.sentAt) {
+        const date = document.createElement("div");
+        date.style.fontSize = "11px";
+        date.style.color = "#94a3b8";
+        date.textContent = "Last sent: " + member.sentAt;
+        info.appendChild(date);
+      }
+
+      const button = document.createElement("button");
+      button.type = "button";
+
+      button.textContent =
+      member.status === "NOT SENT" ? "Send" : "Resend";
+
+      button.addEventListener("click", function() {
+       sendManualStatementFromDashboard(
+        member.name,
+        parts[0],
+        parts[1],
+        button
+      );
+    });
+
+    row.append(info, button);
+    container.appendChild(row);
+  });
+}
+
+
+function sendManualStatementFromDashboard(
+  memberName,
+  year,
+  month,
+  button
+) {
+  const confirmed = confirm(
+    "Send monthly statement to " + memberName +
+    " for " + month + "/" + year + "?\n\n" +
+    "Please confirm before sending."
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  const message = document.getElementById("manualEmailMessage");
+  message.style.display = "none";
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      message.textContent =
+        result.member + ": " + result.status +
+        " — " + result.month;
+      message.className = "payment-message payment-success";
+
+      loadMemberEmailStatuses();
+      loadDashboard();
+    })
+    .withFailureHandler(function(error) {
+      message.textContent =
+        "Email sending failed: " + error.message;
+      message.className = "payment-message payment-error";
+
+      button.disabled = false;
+      button.textContent = "Resend";
+    })
+    .sendManualMemberStatement(
+      memberName,
+      Number(year),
+      Number(month),
+      googleIdToken
+    );
+  }
+
+
+  function renderMembers(members) {
+    const container = document.getElementById("membersList");
+
+    container.replaceChildren();
+
+    if (!members.length) {
+      container.textContent = "No members found.";
+      container.className = "empty";
+      return;
+    }
+
+    container.className = "members-list";
+
+    members.forEach(member => {
+      const button = document.createElement("button");
+
+       button.type = "button";
+       button.className = "member-button";
+       button.textContent = member.name;
+
+       button.addEventListener("click", function() {
+       openMemberHistory(member.name);
+      });
+
+     container.appendChild(button);
+    });
+  }
+
+  function openMemberHistory(memberName) {
+  const modal = document.getElementById("historyModal");
+  const body = document.getElementById("historyBody");
+  const title = document.getElementById("historyTitle");
+
+  title.textContent = memberName + " - Contribution History";
+  body.textContent = "Loading contribution history...";
+  modal.style.display = "block";
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      renderMemberHistory(data);
+    })
+    .withFailureHandler(function(error) {
+      body.textContent =
+        "Unable to load history: " + error.message;
+    })
+    .getWebsiteMemberHistory(memberName, googleIdToken);
+  }
+
+  function closeMemberHistory() {
+    document.getElementById("historyModal").style.display = "none";
+  }
+
+  function printMemberHistory() {
+   const title = document.getElementById("historyTitle").textContent;
+   const content = document.getElementById("historyBody").innerHTML;
+
+   const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+     alert("Please allow pop-ups to print or save as PDF.");
+     return;
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+       <title>${title}</title>
+       <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+          color: #263238;
+        }
+
+        h2 {
+          color: #1b4332;
+          margin-bottom: 20px;
+        }
+
+        h3 {
+          margin-top: 25px;
+          margin-bottom: 12px;
+        }
+
+        .history-summary {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 10px;
+          margin-bottom: 25px;
+        }
+
+        .history-summary div {
+          background: #f1f5f9;
+          padding: 12px;
+          border-radius: 6px;
+        }
+
+        .history-summary p {
+          font-size: 11px;
+          color: #64748b;
+        }
+
+        .history-summary strong {
+          font-size: 16px;
+          color: #1b4332;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 20px;
+        }
+
+        th, td {
+          border: 1px solid #ddd;
+          padding: 9px;
+          text-align: left;
+          font-size: 11px;
+        }
+
+        th {
+          background: #f1f5f9;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+
+          table {
+            page-break-inside: auto;
+          }
+
+          tr {
+            page-break-inside: avoid;
+          }
+        }
+        </style>
+        </head>
+        <body>
+         <h2>${title}</h2>
+         ${content}
+          <script>
+            window.onload = function() {
+             window.print();
+            };
+          <\/script>
+        </body>
+      </html>
+   `);
+
+    printWindow.document.close();
+  }
+
+  function renderMemberHistory(data) {
+    const body = document.getElementById("historyBody");
+
+    body.replaceChildren();
+
+    const transactions = data.transactions || [];
+    const ledger = data.ledger || [];
+
+    const totalCash = transactions.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const totalAdvance = ledger.reduce(
+    (sum, item) => sum + Number(item.advanceCredit || 0), 0
+    );
+
+    const totalOutstanding = ledger.reduce(
+    (sum, item) => sum + Number(item.outstanding || 0), 0
+    );
+
+    // Summary cards
+    const summary = document.createElement("div");
+    summary.className = "history-summary";
+
+    const cards = [
+     ["Total Cash Received", totalCash],
+     ["Advance Credits Applied", totalAdvance],
+     ["Outstanding Due", totalOutstanding]
+    ];
+
+    cards.forEach(item => {
+    const card = document.createElement("div");
+
+    const label = document.createElement("p");
+    label.textContent = item[0];
+
+    const amount = document.createElement("strong");
+    amount.textContent = money(item[1]);
+
+    card.append(label, amount);
+    summary.appendChild(card);
+    });
+
+    body.appendChild(summary);
+
+    // Payment transactions
+    const paymentTitle = document.createElement("h3");
+    paymentTitle.textContent = "Payment Transactions";
+    body.appendChild(paymentTitle);
+
+    if (!transactions.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No payment transactions found.";
+    body.appendChild(empty);
+    } else {
+    const table = document.createElement("table");
+    table.className = "history-table";
+
+    const headers = ["Date Received", "Payment Type", "Amount", "Coverage"];
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    headers.forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      headerRow.appendChild(th);
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    transactions.forEach(item => {
+      const row = document.createElement("tr");
+
+      [
+        item.date,
+        item.type,
+        money(item.amount),
+        item.coverage
+      ].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        row.appendChild(td);
+      });
+
+      tbody.appendChild(row);
+    });
+
+    table.appendChild(tbody);
+    body.appendChild(table);
+  }
+
+  // Daily contribution history
+ 
+  const ledgerTitle = document.createElement("h3");
+  ledgerTitle.textContent = "Daily Contribution History";
+  ledgerTitle.style.marginTop = "25px";
+  body.appendChild(ledgerTitle);
+
+  if (!ledger.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No daily contribution records found.";
+    body.appendChild(empty);
+  } else {
+    const table = document.createElement("table");
+    table.className = "history-table";
+
+    const headers = [
+    "Date",
+    "Cash Advance Received",
+    "Daily Contribution Status"
+  ];
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  headers.forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  ledger.forEach(item => {
+    const row = document.createElement("tr");
+
+    const values = [
+      item.date,
+      Number(item.cashAdvanceReceived || 0) > 0
+        ? money(item.cashAdvanceReceived)
+        : "—",
+      item.status
+    ];
+
+    values.forEach((value, index) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+
+      if (index === 2) {
+        td.style.fontWeight = "bold";
+        td.style.color =
+          value === "Paid" ? "#15803d" :
+          value === "Partial" ? "#d97706" :
+          "#dc2626";
+      }
+
+      row.appendChild(td);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  table.appendChild(tbody);
+  body.appendChild(table);
+}
+}
+
+  function renderTransactions(items) {
+
+    const container = document.getElementById("transactions");
+
+    if (!items.length) {
+      container.innerHTML =
+        '<div class="empty">No transactions found.</div>';
+      return;
+    }
+
+    const table = document.createElement("table");
+
+    const header = document.createElement("tr");
+
+    ["Date", "Member", "Type", "Amount"].forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      header.appendChild(th);
+    });
+
+    const thead = document.createElement("thead");
+    thead.appendChild(header);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    items.forEach(item => {
+      const tr = document.createElement("tr");
+
+      [item.date, item.member, item.type, money(item.amount)]
+        .forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    container.replaceChildren(table);
+  }
+  
+  document.getElementById("emailReportMonth")
+  .addEventListener("change", loadMemberEmailStatuses);
+
+</script>
+
+</body>
+</html>
