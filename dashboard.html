@@ -1106,35 +1106,38 @@ async function loadDashboard() {
   }
 
 
-  function loadMemberEmailStatuses() {
-    const monthInput = document.getElementById("emailReportMonth");
-    const container = document.getElementById("memberEmailList");
+  
+async function loadMemberEmailStatuses() {
+  const monthInput = document.getElementById("emailReportMonth");
+  const container = document.getElementById("memberEmailList");
 
-    if (!monthInput.value) {
-      const now = new Date();
-      monthInput.value =
+  if (!monthInput.value) {
+    const now = new Date();
+
+    monthInput.value =
       now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0");
-    }
-
-    const parts = monthInput.value.split("-");
-
-    container.textContent = "Loading member email status...";
-
-    google.script.run
-    .withSuccessHandler(function(data) {
-      renderMemberEmailStatuses(data.members || [], parts);
-    })
-    .withFailureHandler(function(error) {
-      container.textContent =
-        "Unable to load email statuses: " + error.message;
-    })
-    .getMonthlyMemberEmailStatuses(
-      Number(parts[0]),
-      Number(parts[1]),
-      googleIdToken
-    );
   }
+
+  const parts = monthInput.value.split("-");
+
+  container.textContent = "Loading member email status...";
+
+  try {
+    const data = await window.apiRequest("getEmailStatuses", {
+      year: Number(parts[0]),
+      month: Number(parts[1]),
+      idToken: googleIdToken
+    });
+
+    renderMemberEmailStatuses(data.members || [], parts);
+
+  } catch (error) {
+    container.textContent =
+      "Unable to load email statuses: " + error.message;
+  }
+}
+
 
 
   function renderMemberEmailStatuses(members, parts) {
