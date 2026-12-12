@@ -64,17 +64,20 @@ function createTable(headers, rows, emptyMessage) {
   }
 
   const table = createElement("table");
+
+  // Header row.
   const headRow = createElement("tr");
 
   headers.forEach(header => {
     headRow.append(createElement("th", "", header));
   });
 
-  const thead = createElement("thead");
-  thead.append(headRow);
-  table.append(thead);
+  const tableHead = createElement("thead");
+  tableHead.append(headRow);
+  table.append(tableHead);
 
-  const body = createElement("tbody");
+  // Body rows.
+  const tableBody = createElement("tbody");
 
   rows.forEach(rowValues => {
     const row = createElement("tr");
@@ -83,10 +86,10 @@ function createTable(headers, rows, emptyMessage) {
       row.append(createElement("td", "", value));
     });
 
-    body.append(row);
+    tableBody.append(row);
   });
 
-  table.append(body);
+  table.append(tableBody);
 
   return table;
 }
