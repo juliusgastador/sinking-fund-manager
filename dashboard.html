@@ -772,40 +772,44 @@ function startDashboard() {
 // Initialize the login button when the page is ready.
 window.addEventListener("load", initializeGoogleSignIn);
 
-  // Load members for payment dropdown.
-  function loadPaymentMembers() {
+
+  // Load members for payment dropdown through Cloudflare Worker.
+  async function loadPaymentMembers() {
     const select = document.getElementById("paymentMember");
 
-    google.script.run
-      .withSuccessHandler(function(data) {
-        paymentMembers = data.members || [];
+    try {
+      const data = await window.apiRequest("getPaymentFormData", {
+        idToken: googleIdToken
+      });
 
-        select.replaceChildren();
+      paymentMembers = data.members || [];
 
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "Select member";
-        select.appendChild(placeholder);
+      select.replaceChildren();
 
-        paymentMembers.forEach(function(member) {
-          const option = document.createElement("option");
-          option.value = member.name;
-          option.textContent = member.name;
-          select.appendChild(option);
-        });
-      })
-      .withFailureHandler(function(error) {
-        select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select member";
+      select.appendChild(placeholder);
 
+      paymentMembers.forEach(function(member) {
         const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "Unable to load members";
+        option.value = member.name;
+        option.textContent = member.name;
         select.appendChild(option);
+      });
 
-        showPaymentMessage(error.message, false);
-      })
-      .getWebsitePaymentFormData(googleIdToken);
+    } catch (error) {
+      select.replaceChildren();
+
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Unable to load members";
+      select.appendChild(option);
+
+      showPaymentMessage(error.message, false);
+    }
   }
+
 
   // Show the correct date fields.
   function updatePaymentFields() {
