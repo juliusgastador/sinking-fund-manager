@@ -710,8 +710,8 @@
   );
 }
 
-// Verify the Google account with Apps Script.
-function handleGoogleLogin(response) {
+
+async function handleGoogleLogin(response) {
 
   const message = document.getElementById("loginMessage");
 
@@ -721,34 +721,35 @@ function handleGoogleLogin(response) {
   }
 
   googleIdToken = response.credential;
+
   message.style.color = "#64748b";
   message.textContent = "Verifying your Google account...";
 
-  google.script.run
-    .withSuccessHandler(function(result) {
+  try {
+    const result = await window.apiRequest("verifyAdmin", {
+      idToken: googleIdToken
+    });
 
-      if (!result || result.authorized !== true) {
-        googleIdToken = "";
-        message.style.color = "#dc2626";
-        message.textContent = "This account is not authorized.";
-        return;
-      }
-
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("appContainer").style.display = "block";
-
-      startDashboard();
-    })
-    .withFailureHandler(function(error) {
-
+    if (!result || result.authorized !== true) {
       googleIdToken = "";
       message.style.color = "#dc2626";
-      message.textContent =
-        "Login failed: " + (error.message || "Access denied.");
+      message.textContent = "This account is not authorized.";
+      return;
+    }
 
-    })
-    .verifyAdminLogin(googleIdToken);
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
+
+    startDashboard();
+
+  } catch (error) {
+    googleIdToken = "";
+    message.style.color = "#dc2626";
+    message.textContent =
+      "Login failed: " + (error.message || "Access denied.");
+  }
 }
+
 
 // Start dashboard only after successful login.
 function startDashboard() {
