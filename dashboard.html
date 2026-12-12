@@ -1189,7 +1189,19 @@ async function loadMemberEmailStatuses() {
         const date = document.createElement("div");
         date.style.fontSize = "11px";
         date.style.color = "#94a3b8";
-        date.textContent = "Last sent: " + member.sentAt;
+        const sentDate = new Date(member.sentAt);
+
+     const formattedDate = sentDate.toLocaleString("en-PH", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Manila"
+     });
+
+      date.textContent = "Last sent: " + formattedDate;
         info.appendChild(date);
       }
 
