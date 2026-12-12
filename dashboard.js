@@ -1,0 +1,181 @@
+/**
+ * SINKING FUND MANAGER
+ * Dashboard (read-only)
+ *
+ * Responsibilities:
+ * - Load dashboard figures from the backend.
+ * - Draw them on the page.
+ *
+ * All text is inserted with textContent (never innerHTML),
+ * so spreadsheet data can never run as code in the browser.
+ */
+
+import { apiRequest } from "./api.js";
+import { getIdToken } from "./auth.js";
+
+const pesoFormatter = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP"
+});
+
+
+/**
+ * Format a number as Philippine pesos.
+ */
+function formatPeso(value) {
+  return pesoFormatter.format(Number(value) || 0);
+}
+
+
+/**
+ * Create an element with optional class and text.
+ */
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+
+  return element;
+}
+
+
+/**
+ * Create one summary card (label + value).
+ */
+function createSummaryCard(label, value) {
+  const card = createElement("div", "summary-card");
+
+  card.append(
+    createElement("div", "summary-label", label),
+    createElement("div", "summary-value", value)
+  );
+
+  return card;
+}
+
+
+/**
+ * Create a table. Rows are arrays of plain text values.
+ */
+function createTable(headers, rows, emptyMessage) {
+  if (rows.length === 0) {
+    return createElement("p", "muted", emptyMessage);
+  }
+
+  const table = createElement("table");
+  const headRow = createElement("tr");
+
+  headers.forEach(header => {
+    headRow.append(createElement("th", "", header));
+  });
+
+  table.append(createElement("thead")).append(headRow);
+
+  const body = createElement("tbody");
+
+  rows.forEach(rowValues => {
+    const row = createElement("tr");
+
+    rowValues.forEach(value => {
+      row.append(createElement("td", "", value));
+    });
+
+    body.append(row);
+  });
+
+  table.append(body);
+
+  return table;
+}
+
+
+/**
+ * Describe the latest monthly email run.
+ */
+function describeEmailStatus(status) {
+  if (!status) return "No monthly emails have been sent yet.";
+
+  return (
+    status.reportingMonth + " - " + status.status +
+    " (" + status.successful + " sent, " +
+    status.failed + " failed)"
+  );
+}
+
+
+/**
+ * Draw the dashboard inside the given container.
+ */
+function renderDashboard(container, data) {
+  container.replaceChildren();
+
+  // Summary cards.
+  const summary = createElement("div", "summary-grid");
+
+  summary.append(
+    createSummaryCard("Total cash received", formatPeso(data.totalCash)),
+    createSummaryCard("Outstanding due (to date)", formatPeso(data.outstanding)),
+    createSummaryCard("Remaining (whole fund)", formatPeso(data.totalRemaining)),
+    createSummaryCard("Members", String(data.totalMembers)),
+    createSummaryCard("Daily target", formatPeso(data.dailyTarget))
+  );
+
+  container.append(summary);
+
+  // Members.
+  container.append(createElement("h3", "", "Members"));
+
+  container.append(
+    createTable(
+      ["Name", "Daily contribution"],
+      (data.members || []).map(member => [
+        member.name,
+        formatPeso(member.daily)
+      ]),
+      "No members found."
+    )
+  );
+
+  // Recent transactions.
+  container.append(createElement("h3", "", "Recent transactions"));
+
+  container.append(
+    createTable(
+      ["Date", "Member", "Type", "Amount"],
+      (data.recentTransactions || []).map(item => [
+        item.date,
+        item.member,
+        item.type,
+        formatPeso(item.amount)
+      ]),
+      "No transactions yet."
+    )
+  );
+
+  // Email status and update time.
+  container.append(createElement("h3", "", "Latest monthly email"));
+  container.append(
+    createElement("p", "", describeEmailStatus(data.monthlyEmailStatus))
+  );
+
+  container.append(
+    createElement("p", "muted", "Updated: " + (data.updatedAt || ""))
+  );
+}
+
+
+/**
+ * Load dashboard data and draw it.
+ * Errors are thrown so the page can handle them in one place.
+ */
+async function loadAndRenderDashboard(container) {
+  const data = await apiRequest("getDashboard", {
+    idToken: getIdToken()
+  });
+
+  renderDashboard(container, data);
+}
+
+
+export { loadAndRenderDashboard };
