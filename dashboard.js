@@ -70,7 +70,9 @@ function createTable(headers, rows, emptyMessage) {
     headRow.append(createElement("th", "", header));
   });
 
-  table.append(createElement("thead")).append(headRow);
+  const thead = createElement("thead");
+  thead.append(headRow);
+  table.append(thead);
 
   const body = createElement("tbody");
 
