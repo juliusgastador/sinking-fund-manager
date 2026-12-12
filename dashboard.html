@@ -669,6 +669,12 @@
 
 </div>
 
+  <script type="module">
+  import { apiRequest } from "./api.js";
+
+  // Make the API function available to the dashboard.
+  window.apiRequest = apiRequest;
+</script>
 <script>
 
   let paymentMembers = [];
