@@ -901,86 +901,79 @@ window.addEventListener("load", initializeGoogleSignIn);
   }
 
 
-  // Submit payment to Apps Script.
-  document.getElementById("paymentForm")
-    .addEventListener("submit", function(event) {
+ ```javascript
+// Submit payment through the secure Cloudflare Worker API.
+document.getElementById("paymentForm")
+  .addEventListener("submit", async function(event) {
 
-      event.preventDefault();
+    event.preventDefault();
 
-      const button = document.getElementById("submitPaymentBtn");
-      const message = document.getElementById("paymentMessage");
+    const button = document.getElementById("submitPaymentBtn");
+    const message = document.getElementById("paymentMessage");
 
-      const formData = {
-        member: document.getElementById("paymentMember").value,
-        paymentType: document.getElementById("paymentType").value,
-        receivedDate: document.getElementById("receivedDate").value,
-        paymentDate: document.getElementById("paymentDate").value,
-        startDate: document.getElementById("startDate").value,
-        endDate: document.getElementById("endDate").value,
-        amount: document.getElementById("paymentAmount").value
-      };
+    const formData = {
+      member: document.getElementById("paymentMember").value,
+      paymentType: document.getElementById("paymentType").value,
+      receivedDate: document.getElementById("receivedDate").value,
+      paymentDate: document.getElementById("paymentDate").value,
+      startDate: document.getElementById("startDate").value,
+      endDate: document.getElementById("endDate").value,
+      amount: document.getElementById("paymentAmount").value
+    };
 
-      if (!formData.member || !formData.receivedDate) {
-        showPaymentMessage(
-          "Please complete all required fields.",
-          false
-        );
-        return;
-      }
+    if (!formData.member || !formData.receivedDate) {
+      showPaymentMessage("Please complete all required fields.", false);
+      return;
+    }
 
-      if (formData.paymentType === "Daily" && !formData.paymentDate) {
-        showPaymentMessage("Please select contribution date.", false);
-        return;
-      }
+    if (formData.paymentType === "Daily" && !formData.paymentDate) {
+      showPaymentMessage("Please select contribution date.", false);
+      return;
+    }
 
-      if (
-        formData.paymentType === "Advance" &&
-        (!formData.startDate || !formData.endDate)
-      ) {
-        showPaymentMessage("Please select coverage dates.", false);
-        return;
-      }
+    if (
+      formData.paymentType === "Advance" &&
+      (!formData.startDate || !formData.endDate)
+    ) {
+      showPaymentMessage("Please select coverage dates.", false);
+      return;
+    }
 
-      button.disabled = true;
-      button.textContent = "Processing...";
-      message.style.display = "none";
+    button.disabled = true;
+    button.textContent = "Processing...";
+    message.style.display = "none";
 
-      google.script.run
-        .withSuccessHandler(function(result) {
+    try {
+      const result = await window.apiRequest("submitPayment", {
+        formData: formData,
+        idToken: googleIdToken
+      });
 
-          showPaymentMessage(result, true);
+      showPaymentMessage(
+        result.message || "Payment recorded successfully.",
+        true
+      );
 
-          document.getElementById("paymentForm").reset();
+      document.getElementById("paymentForm").reset();
 
-          document.getElementById("receivedDate").value =
-            new Date().toLocaleDateString("en-CA");
+      document.getElementById("receivedDate").value =
+        getLocalDateString();
 
-          updatePaymentFields();
+      updatePaymentFields();
 
-          button.disabled = false;
-          button.textContent = "Submit Payment";
+      loadDashboard();
 
-          loadDashboard();
+    } catch (error) {
+      showPaymentMessage(
+        "Payment failed: " + error.message,
+        false
+      );
 
-        })
-        .withFailureHandler(function(error) {
-
-          showPaymentMessage(
-            error && error.message
-             ? error.message
-             : "Payment failed. Please check Apps Script Executions.",
-            false
-          );
-
-          document.getElementById("paymentMessage").style.display = "block";
-
-          button.disabled = false;
-          button.textContent = "Submit Payment";
-
-        })
-        .submitWebsitePayment(formData, googleIdToken);
-    });
-
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit Payment";
+    }
+  });
 
   // Display payment messages.
   function showPaymentMessage(message, success) {
