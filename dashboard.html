@@ -1304,7 +1304,8 @@ async function sendManualStatementFromDashboard(
     });
   }
 
-  function openMemberHistory(memberName) {
+  // Load member contribution history through Cloudflare Worker API.
+async function openMemberHistory(memberName) {
   const modal = document.getElementById("historyModal");
   const body = document.getElementById("historyBody");
   const title = document.getElementById("historyTitle");
@@ -1313,16 +1314,19 @@ async function sendManualStatementFromDashboard(
   body.textContent = "Loading contribution history...";
   modal.style.display = "block";
 
-  google.script.run
-    .withSuccessHandler(function(data) {
-      renderMemberHistory(data);
-    })
-    .withFailureHandler(function(error) {
-      body.textContent =
-        "Unable to load history: " + error.message;
-    })
-    .getWebsiteMemberHistory(memberName, googleIdToken);
+  try {
+    const data = await window.apiRequest("getMemberHistory", {
+      memberName: memberName,
+      idToken: googleIdToken
+    });
+
+    renderMemberHistory(data);
+
+  } catch (error) {
+    body.textContent =
+      "Unable to load history: " + error.message;
   }
+}
 
   function closeMemberHistory() {
     document.getElementById("historyModal").style.display = "none";
