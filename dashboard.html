@@ -973,13 +973,15 @@ document.getElementById("paymentForm")
     }
   });
 
-  // Display payment messages.
-  function showPaymentMessage(message, success) {
+    function showPaymentMessage(message, success) {
     const box = document.getElementById("paymentMessage");
 
     box.textContent = message;
     box.className = "payment-message " +
       (success ? "payment-success" : "payment-error");
+
+    // Make the message visible again after a previous submit hid it.
+    box.style.display = "block";
   }
 
   // Connect form events.
