@@ -1226,7 +1226,8 @@ async function loadMemberEmailStatuses() {
 }
 
 
-function sendManualStatementFromDashboard(
+
+async function sendManualStatementFromDashboard(
   memberName,
   year,
   month,
@@ -1246,31 +1247,42 @@ function sendManualStatementFromDashboard(
   const message = document.getElementById("manualEmailMessage");
   message.style.display = "none";
 
-  google.script.run
-    .withSuccessHandler(function(result) {
-      message.textContent =
-        result.member + ": " + result.status +
-        " — " + result.month;
-      message.className = "payment-message payment-success";
-
-      loadMemberEmailStatuses();
-      loadDashboard();
-    })
-    .withFailureHandler(function(error) {
-      message.textContent =
-        "Email sending failed: " + error.message;
-      message.className = "payment-message payment-error";
-
-      button.disabled = false;
-      button.textContent = "Resend";
-    })
-    .sendManualMemberStatement(
-      memberName,
-      Number(year),
-      Number(month),
-      googleIdToken
+  try {
+    const result = await window.apiRequest(
+      "sendManualStatement",
+      {
+        memberName: memberName,
+        year: Number(year),
+        month: Number(month),
+        idToken: googleIdToken
+      }
     );
+
+    message.textContent =
+      (result.member || memberName) + ": " +
+      (result.status || result.message || "Request completed") +
+      " — " + (result.month || (month + "/" + year));
+
+    message.className = "payment-message payment-success";
+    message.style.display = "block";
+
+    button.disabled = false;
+    button.textContent = "Resend";
+
+    loadMemberEmailStatuses();
+    loadDashboard();
+
+  } catch (error) {
+    message.textContent =
+      "Email sending failed: " + error.message;
+
+    message.className = "payment-message payment-error";
+    message.style.display = "block";
+
+    button.disabled = false;
+    button.textContent = "Resend";
   }
+}
 
 
   function renderMembers(members) {
