@@ -1419,11 +1419,11 @@ async function sendManualStatementFromDashboard(
         <body>
          <h2>${title}</h2>
          ${content}
-          <script>
+          <script-placeholder>
             window.onload = function() {
-             window.print();
+              window.print();
             };
-          <\/script>
+          <\/script-placeholder>
         </body>
       </html>
    `);
