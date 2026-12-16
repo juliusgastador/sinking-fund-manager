@@ -1023,6 +1023,34 @@ document.getElementById("paymentForm")
     );
   }
 
+  // Detect an expired or invalid Google login and return to the sign-in screen.
+// Returns true when the error was a login problem and has been handled.
+function handleSessionExpired(error) {
+  const message = String((error && error.message) || "");
+
+  if (!/sign in|sign-in|expired|authorized/i.test(message)) {
+    return false;
+  }
+
+  // Stop automatic refresh and forget the old token.
+  googleIdToken = "";
+
+  if (dashboardRefreshTimer) {
+    clearInterval(dashboardRefreshTimer);
+    dashboardRefreshTimer = null;
+  }
+
+  // Return to the sign-in screen with a clear message.
+  document.getElementById("appContainer").style.display = "none";
+  document.getElementById("loginScreen").style.display = "block";
+
+  const loginMessage = document.getElementById("loginMessage");
+  loginMessage.style.color = "#dc2626";
+  loginMessage.textContent =
+    "Your session has expired. Please sign in again.";
+
+  return true;
+}
  
 // Load dashboard data through the secure Cloudflare Worker.
 async function loadDashboard() {
@@ -1062,7 +1090,10 @@ async function loadDashboard() {
     document.getElementById("updatedAt").textContent =
       "Last updated: " + data.updatedAt;
 
-  } catch (error) {
+    } catch (error) {
+    // An expired login returns the user to the sign-in screen.
+    if (handleSessionExpired(error)) return;
+
     errorBox.textContent =
       "Unable to load dashboard: " + error.message;
 
