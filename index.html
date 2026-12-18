@@ -84,6 +84,9 @@
       <div id="dashboard"></div>
       <h2>Record payment</h2>
       <div id="payment-form"></div>
+
+      <h2>Add member</h2>
+      <div id="member-form"></div>
     </section>
   </main>
 
@@ -92,6 +95,7 @@
     import { initAuth, signOut } from "./auth.js";
     import { loadAndRenderDashboard } from "./dashboard.js";
     import { loadPaymentForm } from "./payments.js";
+    import { loadAddMemberForm } from "./members.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -111,8 +115,20 @@
       }
     }
 
-    // After a payment is saved, refresh the dashboard figures.
+     // After a payment is saved, refresh the dashboard figures.
     paymentContainer.addEventListener("payment-saved", refreshDashboard);
+
+    // After a member is added, refresh the dashboard and payment form.
+    const memberContainer = document.getElementById("member-form");
+
+    memberContainer.addEventListener("member-added", () => {
+      refreshDashboard();
+      refreshPaymentForm();
+    });
+
+    function showMemberForm() {
+      loadAddMemberForm(memberContainer);
+    }
 
     // Show the signed-in screen and load the dashboard.
     function showSignedIn(user) {
@@ -122,6 +138,7 @@
       appSection.classList.remove("hidden");
       refreshDashboard();
       refreshPaymentForm();
+      showMemberForm();
     }
 
     // Show the sign-in screen.
@@ -130,6 +147,7 @@
       dashboardContainer.replaceChildren();
       dashboardStatus.textContent = "";
       paymentContainer.replaceChildren();
+      memberContainer.replaceChildren();
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
     }
