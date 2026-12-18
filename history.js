@@ -64,7 +64,8 @@ function buildTable(headers, rows, colorStatusIndex) {
 
 function renderHistory(data) {
   const transactions = data.transactions || [];
-  const ledger = data.ledger || [];
+    // Oldest day first (Dec 1, 2026 at the top).
+  const ledger = (data.ledger || []).slice().reverse();
 
   const sum = (items, key) =>
     items.reduce((total, item) => total + Number(item[key] || 0), 0);
