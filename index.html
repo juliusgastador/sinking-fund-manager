@@ -6,6 +6,10 @@
 
   <title>Sinking Fund Manager</title>
 
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#16865b">
+  <link rel="icon" href="icon-192.png">
+
   <meta name="description" content="Sinking Fund Manager Dashboard">
 
   <!-- Google Identity Services -->
@@ -286,5 +290,10 @@
     initializeApp();
   </script>
 
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
 </body>
 </html>
