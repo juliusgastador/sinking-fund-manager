@@ -49,6 +49,13 @@
     th { background: #16865b; color: #fff; text-align: left; padding: 8px; }
     td { padding: 7px 8px; border-bottom: 1px solid #e5e5e5; }
     h3 { margin-bottom: 8px; }
+
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 0.9em; color: #5f6368; }
+    .field input, .field select {
+      display: block; width: 100%; max-width: 320px;
+      padding: 8px; margin-top: 4px; box-sizing: border-box;
+    }
   </style>
 </head>
 
@@ -75,6 +82,8 @@
 
       <p id="dashboard-status" class="muted"></p>
       <div id="dashboard"></div>
+      <h2>Record payment</h2>
+      <div id="payment-form"></div>
     </section>
   </main>
 
@@ -82,6 +91,7 @@
     import { testBackendConnection } from "./api.js";
     import { initAuth, signOut } from "./auth.js";
     import { loadAndRenderDashboard } from "./dashboard.js";
+    import { loadPaymentForm } from "./payments.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -91,6 +101,18 @@
     const dashboardContainer = document.getElementById("dashboard");
     const dashboardStatus = document.getElementById("dashboard-status");
     const refreshButton = document.getElementById("refresh-button");
+    const paymentContainer = document.getElementById("payment-form");
+
+    async function refreshPaymentForm() {
+      try {
+        await loadPaymentForm(paymentContainer);
+      } catch (error) {
+        paymentContainer.textContent = error.message || "Could not load the payment form.";
+      }
+    }
+
+    // After a payment is saved, refresh the dashboard figures.
+    paymentContainer.addEventListener("payment-saved", refreshDashboard);
 
     // Show the signed-in screen and load the dashboard.
     function showSignedIn(user) {
@@ -99,6 +121,7 @@
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
       refreshDashboard();
+      refreshPaymentForm();
     }
 
     // Show the sign-in screen.
@@ -106,6 +129,7 @@
       userEmail.textContent = "";
       dashboardContainer.replaceChildren();
       dashboardStatus.textContent = "";
+      paymentContainer.replaceChildren();
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
     }
