@@ -58,6 +58,37 @@
     }
     .forms-grid > div { min-width: 0; }
     .forms-grid h2 { margin-top: 0; }
+        .link-button {
+      background: none; border: none; padding: 0;
+      color: #16865b; font-weight: bold; text-decoration: underline;
+    }
+    .history-modal {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0, 0, 0, .55); padding: 20px; overflow-y: auto;
+    }
+    .history-content {
+      background: #fff; max-width: 850px; margin: 30px auto;
+      padding: 22px; border-radius: 12px;
+    }
+    .history-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .history-header h2 { font-size: 20px; color: #1b4332; margin: 0; }
+    .history-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .history-actions button { color: #fff; border: none; border-radius: 8px; font-weight: bold; }
+    .print-btn { background: #1b4332; }
+    .pdf-btn { background: #2563a5; }
+    .close-btn { background: #64748b; }
+    .history-summary {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 20px;
+    }
+    .history-summary div { background: #f1f5f9; padding: 13px; border-radius: 8px; }
+    .history-summary p { font-size: 11px; color: #64748b; margin: 0 0 7px; }
+    .history-summary strong { color: #1b4332; font-size: 17px; }
+    .history-scroll { max-height: 420px; overflow-y: auto; }
+    .history-table th, .history-table td { font-size: 12px; }
     .field { margin-top: 10px; }
     .field label { display: block; font-size: 0.9em; color: #5f6368; }
     .field input, .field select {
@@ -110,6 +141,7 @@
     import { loadAndRenderDashboard } from "./dashboard.js";
     import { loadPaymentForm } from "./payments.js";
     import { loadAddMemberForm } from "./members.js";
+    import { openMemberHistory } from "./history.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -132,6 +164,11 @@
      // After a payment is saved, refresh the dashboard figures.
     paymentContainer.addEventListener("payment-saved", refreshDashboard);
 
+    // Clicking a member name opens the contribution history.
+    dashboardContainer.addEventListener("member-selected", event => {
+      openMemberHistory(event.detail.name);
+    });
+    
     // After a member is added, refresh the dashboard and payment form.
     const memberContainer = document.getElementById("member-form");
 
