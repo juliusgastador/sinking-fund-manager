@@ -131,16 +131,32 @@ function renderDashboard(container, data) {
   // Members.
   container.append(createElement("h3", "", "Members"));
 
-  container.append(
-    createTable(
-      ["Name", "Daily contribution"],
-      (data.members || []).map(member => [
-        member.name,
-        formatPeso(member.daily)
-      ]),
-      "No members found."
-    )
+   const membersTable = createTable(
+    ["Name", "Daily contribution"],
+    (data.members || []).map(member => [
+      member.name,
+      formatPeso(member.daily)
+    ]),
+    "No members found."
   );
+
+  container.append(membersTable);
+
+  // Make each member name clickable (opens the history modal).
+  membersTable.querySelectorAll("tbody tr").forEach(row => {
+    const cell = row.firstElementChild;
+    const name = cell.textContent;
+    const link = createElement("button", "link-button", name);
+
+    link.type = "button";
+    link.addEventListener("click", () => {
+      container.dispatchEvent(
+        new CustomEvent("member-selected", { bubbles: true, detail: { name } })
+      );
+    });
+
+    cell.replaceChildren(link);
+  });
 
   // Recent transactions.
   container.append(createElement("h3", "", "Recent transactions"));
