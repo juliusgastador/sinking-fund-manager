@@ -53,7 +53,7 @@ async function handleCredentialResponse(response) {
     const result = await apiRequest("verifyAdmin", { idToken });
 
     currentIdToken = idToken;
-    handlers.onSignedIn({ email: result.email });
+    handlers.onSignedIn({ email: result.email, role: result.role });
 
   } catch (error) {
     currentIdToken = null;
