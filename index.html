@@ -165,6 +165,7 @@
     import { loadAndRenderDashboard } from "./dashboard.js";
     import { loadPaymentForm } from "./payments.js";
     import { loadAddMemberForm } from "./members.js";
+    import { loadRemoveMemberForm } from "./removal.js";
     import { openMemberHistory } from "./history.js";
     import { loadEmailMonitor } from "./emails.js";
 
@@ -206,6 +207,16 @@
       refreshPaymentForm();
     });
 
+    // Remove member (administrators only).
+    const removeSection = document.getElementById("remove-section");
+    const removeContainer = document.getElementById("remove-form");
+
+    removeContainer.addEventListener("member-removed", () => {
+      refreshDashboard();
+      refreshPaymentForm();
+      loadEmailMonitor(emailContainer);
+    });
+
     function showMemberForm() {
       loadAddMemberForm(memberContainer);
     }
@@ -219,6 +230,12 @@
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
+      if (user.role === "admin") {
+        removeSection.classList.remove("hidden");
+        loadRemoveMemberForm(removeContainer);
+      } else {
+        removeSection.classList.add("hidden");
+      }
       loadEmailMonitor(emailContainer);
     }
 
@@ -230,6 +247,8 @@
       paymentContainer.replaceChildren();
       memberContainer.replaceChildren();
       emailContainer.replaceChildren();
+      removeContainer.replaceChildren();
+      removeSection.classList.add("hidden");
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
     }
