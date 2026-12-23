@@ -127,6 +127,23 @@
     .due-overdue { color: #b3261e; font-weight: bold; }
     .due-today { color: #b86e00; font-weight: bold; }
 
+    .label-short { display: none; }
+
+    @media (max-width: 600px) {
+      .label-long { display: none; }
+      .label-short { display: inline; }
+
+      .members-table th,
+      .members-table td { padding: 6px 4px; font-size: 13px; white-space: nowrap; }
+      .members-table .actions {
+        flex-direction: column; align-items: flex-end;
+      }
+      td button { padding: 6px 10px; font-size: 14px; }
+
+      /* On phones, only Remove is shown in the Actions column. */
+      .members-table .actions button:not(.remove-btn) { display: none; }
+    }
+    
     @media (max-width: 600px) {
       .members-table th,
       .members-table td { padding: 6px 4px; font-size: 13px; white-space: nowrap; }
