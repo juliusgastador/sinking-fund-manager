@@ -112,13 +112,23 @@
 
     .remove-btn {
       color: #b3261e; background: #fff; border: 1px solid #b3261e;
-      border-radius: 6px; margin-left: 6px;
+      border-radius: 6px;
     }
     .remove-btn:disabled { opacity: .45; cursor: not-allowed; }
 
+    /* Members table: the Actions column is pushed to the right edge. */
+    .members-table th:last-child,
+    .members-table td:last-child { text-align: right; }
+
+    .members-table .actions {
+      display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;
+    }
+
     @media (max-width: 600px) {
+      .members-table .actions {
+        flex-direction: column; align-items: flex-end;
+      }
       td button { padding: 6px 10px; font-size: 14px; }
-    .remove-btn { margin-left: 0; margin-top: 6px; }
     }
     
   </style>
