@@ -156,10 +156,22 @@
       .members-table .actions button:not(.remove-btn) { display: none; }
     }
     
-    .status-active {
+      .status-active {
       display: inline-block; background: #e6f4ec; color: #15803d;
       font-size: 12px; font-weight: bold; padding: 3px 10px;
       border-radius: 12px;
+      box-shadow: 0 0 6px rgba(34, 197, 94, .55);
+      animation: active-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes active-glow {
+      0%, 100% { box-shadow: 0 0 4px rgba(34, 197, 94, .35); }
+      50%      { box-shadow: 0 0 12px rgba(34, 197, 94, .9); }
+    }
+
+    /* Respect people who turn off animations on their device. */
+    @media (prefers-reduced-motion: reduce) {
+      .status-active { animation: none; }
     }
   </style>
 </head>
