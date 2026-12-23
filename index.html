@@ -228,9 +228,9 @@
     function showSignedIn(user) {
       loginError.textContent = "";
       userEmail.textContent = user.email;
-      currentRole = user.role;
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
+      currentRole = user.role;
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
