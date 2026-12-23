@@ -116,9 +116,9 @@ function shortDate(key) {
 
   const [year, month, day] = key.split("-").map(Number);
 
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
+    return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
     "en-US",
-    { month: "short", day: "numeric", timeZone: "UTC" }
+    { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }
   );
 }
 
