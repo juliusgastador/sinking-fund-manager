@@ -142,6 +142,7 @@ function renderDashboard(container, data, options) {
   );
 
   container.append(membersTable);
+  membersTable.classList.add("members-table");
 
   // Each member row gets a name link, a History button and (admin only) Remove.
   membersTable.querySelectorAll("tbody tr").forEach(row => {
@@ -161,12 +162,13 @@ function renderDashboard(container, data, options) {
     cell.replaceChildren(link);
 
     const actionCell = row.lastElementChild;
+    const actions = createElement("div", "actions");
 
     const historyButton = createElement("button", "", "History");
     historyButton.type = "button";
     historyButton.addEventListener("click", openHistory);
 
-    actionCell.replaceChildren(historyButton);
+    actions.append(historyButton);
 
     if (options && options.canRemove) {
       const removeButton = createElement("button", "remove-btn", "Remove");
@@ -181,10 +183,12 @@ function renderDashboard(container, data, options) {
         );
       });
 
-      actionCell.append(" ", removeButton);
+      actions.append(removeButton);
     }
-  });
 
+    actionCell.replaceChildren(actions);
+  });
+  
   // Recent transactions.
   container.append(createElement("h3", "", "Recent transactions"));
 
