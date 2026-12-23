@@ -132,7 +132,11 @@ function renderDashboard(container, data, options) {
   container.append(createElement("h3", "", "Members"));
 
   const membersTable = createTable(
-    ["Name", "Daily contribution", "Actions"],
+    [
+      "Name",
+      "Daily contribution",
+      options && options.canRemove ? "Actions" : "Status"
+    ],
     (data.members || []).map(member => [
       member.name,
       formatPeso(member.daily),
@@ -162,15 +166,15 @@ function renderDashboard(container, data, options) {
     cell.replaceChildren(link);
 
     const actionCell = row.lastElementChild;
-    const actions = createElement("div", "actions");
-
-    const historyButton = createElement("button", "", "History");
-    historyButton.type = "button";
-    historyButton.addEventListener("click", openHistory);
-
-    actions.append(historyButton);
 
     if (options && options.canRemove) {
+      // Administrators: History and Remove buttons.
+      const actions = createElement("div", "actions");
+
+      const historyButton = createElement("button", "", "History");
+      historyButton.type = "button";
+      historyButton.addEventListener("click", openHistory);
+
       const removeButton = createElement("button", "remove-btn", "Remove");
       removeButton.type = "button";
 
@@ -183,10 +187,15 @@ function renderDashboard(container, data, options) {
         );
       });
 
-      actions.append(removeButton);
-    }
+      actions.append(historyButton, removeButton);
+      actionCell.replaceChildren(actions);
 
-    actionCell.replaceChildren(actions);
+    } else {
+      // Viewers: no buttons, only the member's status.
+      actionCell.replaceChildren(
+        createElement("span", "status-active", "Active")
+      );
+    }
   });
   
   // Recent transactions.
