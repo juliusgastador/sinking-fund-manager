@@ -108,6 +108,19 @@ function describeEmailStatus(status) {
   );
 }
 
+/**
+ * "2026-12-24" becomes "Dec 24".
+ */
+function shortDate(key) {
+  if (!key) return "—";
+
+  const [year, month, day] = key.split("-").map(Number);
+
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
+    "en-US",
+    { month: "short", day: "numeric", timeZone: "UTC" }
+  );
+}
 
 /**
  * Draw the dashboard inside the given container.
@@ -134,12 +147,14 @@ function renderDashboard(container, data, options) {
   const membersTable = createTable(
     [
       "Name",
-      "Daily contribution",
+      "Daily",
+      "Next due",
       options && options.canRemove ? "Actions" : "Status"
     ],
     (data.members || []).map(member => [
       member.name,
       formatPeso(member.daily),
+      shortDate(member.nextDue),
       ""
     ]),
     "No members found."
@@ -164,6 +179,14 @@ function renderDashboard(container, data, options) {
 
     link.addEventListener("click", openHistory);
     cell.replaceChildren(link);
+
+    const member = (data.members || []).find(item => item.name === name);
+
+    if (member && member.dueState === "overdue") {
+      row.children[2].classList.add("due-overdue");
+    } else if (member && member.dueState === "today") {
+      row.children[2].classList.add("due-today");
+    }
 
     const actionCell = row.lastElementChild;
 
