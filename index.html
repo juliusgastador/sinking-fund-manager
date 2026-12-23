@@ -109,6 +109,13 @@
       display: block; width: 100%; max-width: 320px;
       padding: 8px; margin-top: 4px; box-sizing: border-box;
     }
+
+    .remove-btn {
+      color: #b3261e; background: #fff; border: 1px solid #b3261e;
+      border-radius: 6px; margin-left: 6px;
+    }
+    .remove-btn:disabled { opacity: .45; cursor: not-allowed; }
+    
   </style>
 </head>
 
@@ -145,11 +152,6 @@
           <h2>Add member</h2>
           <div id="member-form"></div>
         </div>
-        
-        <div id="remove-section" class="hidden">
-          <h2>Remove member</h2>
-          <div id="remove-form"></div>
-        </div>
       </div>
 
       <div class="email-section">
@@ -165,7 +167,7 @@
     import { loadAndRenderDashboard } from "./dashboard.js";
     import { loadPaymentForm } from "./payments.js";
     import { loadAddMemberForm } from "./members.js";
-    import { loadRemoveMemberForm } from "./removal.js";
+    import { openRemoveMemberDialog } from "./removal-dialog.js";
     import { openMemberHistory } from "./history.js";
     import { loadEmailMonitor } from "./emails.js";
 
@@ -179,6 +181,8 @@
     const refreshButton = document.getElementById("refresh-button");
     const paymentContainer = document.getElementById("payment-form");
 
+    // Set after sign-in. Only administrators see the Remove button.
+    let currentRole = null;
     async function refreshPaymentForm() {
       try {
         await loadPaymentForm(paymentContainer);
@@ -207,14 +211,13 @@
       refreshPaymentForm();
     });
 
-    // Remove member (administrators only).
-    const removeSection = document.getElementById("remove-section");
-    const removeContainer = document.getElementById("remove-form");
-
-    removeContainer.addEventListener("member-removed", () => {
-      refreshDashboard();
-      refreshPaymentForm();
-      loadEmailMonitor(emailContainer);
+    // Remove button on a member row opens the removal dialog (admin only).
+    dashboardContainer.addEventListener("member-remove-requested", event => {
+      openRemoveMemberDialog(event.detail.name, () => {
+        refreshDashboard();
+        refreshPaymentForm();
+        loadEmailMonitor(emailContainer);
+      });
     });
 
     function showMemberForm() {
@@ -225,17 +228,12 @@
     function showSignedIn(user) {
       loginError.textContent = "";
       userEmail.textContent = user.email;
+      currentRole = user.role;
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
-      if (user.role === "admin") {
-        removeSection.classList.remove("hidden");
-        loadRemoveMemberForm(removeContainer);
-      } else {
-        removeSection.classList.add("hidden");
-      }
       loadEmailMonitor(emailContainer);
     }
 
@@ -247,10 +245,9 @@
       paymentContainer.replaceChildren();
       memberContainer.replaceChildren();
       emailContainer.replaceChildren();
-      removeContainer.replaceChildren();
-      removeSection.classList.add("hidden");
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
+      currentRole = null;
     }
 
     // Show an error message on the sign-in screen.
@@ -265,7 +262,9 @@
       refreshButton.disabled = true;
 
       try {
-        await loadAndRenderDashboard(dashboardContainer);
+        await loadAndRenderDashboard(dashboardContainer, {
+          canRemove: currentRole === "admin"
+        });
         dashboardStatus.textContent = "";
 
       } catch (error) {
