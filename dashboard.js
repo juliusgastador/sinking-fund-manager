@@ -112,7 +112,7 @@ function describeEmailStatus(status) {
 /**
  * Draw the dashboard inside the given container.
  */
-function renderDashboard(container, data) {
+function renderDashboard(container, data, options) {
   container.replaceChildren();
 
   // Summary cards.
@@ -131,31 +131,58 @@ function renderDashboard(container, data) {
   // Members.
   container.append(createElement("h3", "", "Members"));
 
-   const membersTable = createTable(
-    ["Name", "Daily contribution"],
+  const membersTable = createTable(
+    ["Name", "Daily contribution", "Actions"],
     (data.members || []).map(member => [
       member.name,
-      formatPeso(member.daily)
+      formatPeso(member.daily),
+      ""
     ]),
     "No members found."
   );
 
   container.append(membersTable);
 
-  // Make each member name clickable (opens the history modal).
+  // Each member row gets a name link, a History button and (admin only) Remove.
   membersTable.querySelectorAll("tbody tr").forEach(row => {
     const cell = row.firstElementChild;
     const name = cell.textContent;
     const link = createElement("button", "link-button", name);
 
     link.type = "button";
-    link.addEventListener("click", () => {
+
+    const openHistory = () => {
       container.dispatchEvent(
         new CustomEvent("member-selected", { bubbles: true, detail: { name } })
       );
-    });
+    };
 
+    link.addEventListener("click", openHistory);
     cell.replaceChildren(link);
+
+    const actionCell = row.lastElementChild;
+
+    const historyButton = createElement("button", "", "History");
+    historyButton.type = "button";
+    historyButton.addEventListener("click", openHistory);
+
+    actionCell.replaceChildren(historyButton);
+
+    if (options && options.canRemove) {
+      const removeButton = createElement("button", "remove-btn", "Remove");
+      removeButton.type = "button";
+
+      removeButton.addEventListener("click", () => {
+        container.dispatchEvent(
+          new CustomEvent("member-remove-requested", {
+            bubbles: true,
+            detail: { name }
+          })
+        );
+      });
+
+      actionCell.append(" ", removeButton);
+    }
   });
 
   // Recent transactions.
@@ -190,12 +217,12 @@ function renderDashboard(container, data) {
  * Load dashboard data and draw it.
  * Errors are thrown so the page can handle them in one place.
  */
-async function loadAndRenderDashboard(container) {
+async function loadAndRenderDashboard(container, options) {
   const data = await apiRequest("getDashboard", {
     idToken: getIdToken()
   });
 
-  renderDashboard(container, data);
+  renderDashboard(container, data, options);
 }
 
 
