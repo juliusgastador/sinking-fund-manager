@@ -124,7 +124,12 @@
       display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;
     }
 
+    .due-overdue { color: #b3261e; font-weight: bold; }
+    .due-today { color: #b86e00; font-weight: bold; }
+
     @media (max-width: 600px) {
+      .members-table th,
+      .members-table td { padding: 6px 4px; font-size: 13px; white-space: nowrap; }
       .members-table .actions {
         flex-direction: column; align-items: flex-end;
       }
