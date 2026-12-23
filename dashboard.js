@@ -147,7 +147,7 @@ function renderDashboard(container, data, options) {
   const membersTable = createTable(
     [
       "Name",
-      "Daily",
+      "Daily contribution",
       "Next due",
       options && options.canRemove ? "Actions" : "Status"
     ],
@@ -162,6 +162,16 @@ function renderDashboard(container, data, options) {
 
   container.append(membersTable);
   membersTable.classList.add("members-table");
+
+  // Full label on computers, short label on phones (chosen by CSS).
+  const dailyHeader = membersTable.querySelector("th:nth-child(2)");
+
+  if (dailyHeader) {
+    dailyHeader.replaceChildren(
+      createElement("span", "label-long", "Daily contribution"),
+      createElement("span", "label-short", "Daily")
+    );
+  }
 
   // Each member row gets a name link, a History button and (admin only) Remove.
   membersTable.querySelectorAll("tbody tr").forEach(row => {
