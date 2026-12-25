@@ -48,7 +48,7 @@ function statusClass(status) {
  * Draw the email monitor inside the given container.
  * Fires a "statement-sent" event after a successful send.
  */
-function loadEmailMonitor(container) {
+function loadEmailMonitor(container, { canSend = false } = {}) {
   container.replaceChildren();
 
   const monthInput = el("input");
@@ -82,7 +82,7 @@ function loadEmailMonitor(container) {
         month: Number(month)
       });
 
-      renderList(data.members || [], year, month);
+      renderList(data.members || [], year, month, canSend);
 
     } catch (error) {
       list.textContent =
@@ -90,7 +90,7 @@ function loadEmailMonitor(container) {
     }
   }
 
-  function renderList(members, year, month) {
+  function renderList(members, year, month, canSend) {
     list.replaceChildren();
 
     if (members.length === 0) {
@@ -113,18 +113,24 @@ function loadEmailMonitor(container) {
         );
       }
 
+            row.append(info);
+
+      if (canSend) {
       const button = el(
-        "button",
-        "",
-        member.status === "NOT SENT" ? "Send" : "Resend"
-      );
-      button.type = "button";
+          "button",
+          "",
+          member.status === "NOT SENT" ? "Send" : "Resend"
+        );
 
-      button.addEventListener("click", () =>
-        sendStatement(member.name, year, month, button)
-      );
+        button.type = "button";
 
-      row.append(info, button);
+        button.addEventListener("click", () =>
+          sendStatement(member.name, year, month, button)
+        );
+
+        row.append(button);
+      }
+      
       list.append(row);
     });
   }
