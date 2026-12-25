@@ -302,7 +302,9 @@
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
-      loadEmailMonitor(emailContainer);
+      loadEmailMonitor(emailContainer, {
+       canSend: currentRole === "admin"
+      });
     }
 
     // Show the sign-in screen.
