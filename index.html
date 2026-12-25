@@ -284,6 +284,11 @@
     });
 
     function showMemberForm() {
+      if (currentRole !== "admin") {
+        memberContainer.replaceChildren();
+        return;
+      }
+
       loadAddMemberForm(memberContainer);
     }
 
