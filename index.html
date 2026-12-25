@@ -199,7 +199,7 @@
 
       <p id="dashboard-status" class="muted"></p>
       <div id="dashboard"></div>
-      <div class="forms-grid">
+      <div class="forms-grid" id="admin-forms">
         <div>
           <h2>Record payment</h2>
           <div id="payment-form"></div>
@@ -237,6 +237,7 @@
     const dashboardStatus = document.getElementById("dashboard-status");
     const refreshButton = document.getElementById("refresh-button");
     const paymentContainer = document.getElementById("payment-form");
+    const adminForms = document.getElementById("admin-forms");
 
     // Set after sign-in. Only administrators see the Remove button.
     let currentRole = null;
@@ -299,6 +300,7 @@
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
       currentRole = user.role;
+      adminForms.classList.toggle("hidden", currentRole !== "admin");
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
