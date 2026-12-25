@@ -241,12 +241,18 @@
     // Set after sign-in. Only administrators see the Remove button.
     let currentRole = null;
     async function refreshPaymentForm() {
+      if (currentRole !== "admin") {
+        paymentContainer.replaceChildren();
+        return;
+      }
+
       try {
         await loadPaymentForm(paymentContainer);
       } catch (error) {
-        paymentContainer.textContent = error.message || "Could not load the payment form.";
+        paymentContainer.textContent =
+          error.message || "Could not load the payment form.";
       }
-    }
+}
 
      // After a payment is saved, refresh the dashboard figures.
     paymentContainer.addEventListener("payment-saved", refreshDashboard);
