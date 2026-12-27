@@ -212,6 +212,12 @@
         </div>
       </div>
 
+      <!-- Loans (administrator only) -->
+      <div class="email-section hidden" id="loan-wrapper">
+        <h2>Loans</h2>
+        <div id="loan-section"></div>
+      </div>
+
       <div class="email-section">
         <h2>Member email monitoring</h2>
         <div id="email-monitor"></div>
@@ -228,6 +234,7 @@
     import { openRemoveMemberDialog } from "./removal-dialog.js";
     import { openMemberHistory } from "./history.js";
     import { loadEmailMonitor } from "./emails.js";
+    import { loadLoanSection } from "./loans.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -239,6 +246,8 @@
     const refreshButton = document.getElementById("refresh-button");
     const paymentContainer = document.getElementById("payment-form");
     const adminForms = document.getElementById("admin-forms");
+    const loanWrapper = document.getElementById("loan-wrapper");
+    const loanContainer = document.getElementById("loan-section");
 
     // Set after sign-in. Only administrators see the Remove button.
     let currentRole = null;
@@ -294,6 +303,21 @@
       loadAddMemberForm(memberContainer);
     }
 
+    // Load the loans section (administrator only).
+    async function showLoans() {
+      if (currentRole !== "admin") {
+        loanContainer.replaceChildren();
+        return;
+      }
+
+      try {
+        await loadLoanSection(loanContainer);
+      } catch (error) {
+        loanContainer.textContent =
+          error.message || "Could not load the loans.";
+      }
+    }
+
     // Show the signed-in screen and load the dashboard.
     function showSignedIn(user) {
       loginError.textContent = "";
@@ -302,9 +326,11 @@
       appSection.classList.remove("hidden");
       currentRole = user.role;
       adminForms.classList.toggle("hidden", currentRole !== "admin");
+      loanWrapper.classList.toggle("hidden", currentRole !== "admin");
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
+      showLoans();
       loadEmailMonitor(emailContainer, {
        canSend: currentRole === "admin"
       });
@@ -318,6 +344,8 @@
       paymentContainer.replaceChildren();
       memberContainer.replaceChildren();
       emailContainer.replaceChildren();
+      loanContainer.replaceChildren();
+      loanWrapper.classList.add("hidden");
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
       currentRole = null;
