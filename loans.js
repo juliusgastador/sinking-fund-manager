@@ -156,6 +156,11 @@ function buildOverview(data) {
     summaryCard("Penalties received", peso(data.totals.penaltiesReceived))
   );
 
+  // Cash the fund still owes the administrator (top-ups not returned yet).
+  if (data.adminOwed > 0) {
+    grid.append(summaryCard("Owed to admin (top-ups)", peso(data.adminOwed)));
+  }
+
   const rules = el(
     "p", "muted",
     "Interest " + percent(data.settings.interestRate) + " for " +
@@ -208,6 +213,10 @@ function buildLoanForm(data, reload) {
   );
   const notesInput = textInput("Notes (optional)", 200);
 
+  // The administrator adds the cash the fund lacks from personal savings.
+  const topUpInput = el("input");
+  topUpInput.type = "checkbox";
+
   const memberField = field("Member", memberSelect);
   const nameField = field("Borrower name", nameInput);
   const contactField = field("Contact number (required for non-member)", contactInput);
@@ -231,6 +240,7 @@ function buildLoanForm(data, reload) {
     collateralField,
     field("Guarantor (a member, optional)", guarantorSelect),
     field("Notes", notesInput),
+    field("Add the missing cash from my personal savings (admin top-up)", topUpInput),
     previewButton, status, previewArea
   );
 
@@ -260,7 +270,8 @@ function buildLoanForm(data, reload) {
       loanDate: dateField.value,
       collateral: isMember ? "" : collateralInput.value,
       guarantor: guarantorSelect.value,
-      notes: notesInput.value
+      notes: notesInput.value,
+      useAdminTopUp: topUpInput.checked
     };
   }
 
@@ -291,7 +302,12 @@ function buildLoanForm(data, reload) {
       previewArea.append(buildLoanPreview(result.loan, form, status, reload));
 
     } catch (error) {
-      status.textContent = "Error: " + (error.message || "Could not check the loan.");
+      const message = error.message || "Could not check the loan.";
+
+      status.textContent = "Error: " + message +
+        (/Admin top-up needed/.test(message) && !form.useAdminTopUp
+          ? "\nTo continue, tick \"Add the missing cash from my personal savings\" and press Preview again."
+          : "");
 
     } finally {
       previewButton.disabled = false;
@@ -314,7 +330,22 @@ function buildLoanPreview(loan, form, status, reload) {
       "Repays " + peso(loan.faceAmount) + " | interest " + peso(loan.interest) +
       " | cash released " + peso(loan.released)),
     el("p", "muted",
-      "Fund cash: " + peso(loan.cashBefore) + " -> " + peso(loan.cashAfter)),
+      "Fund cash: " + peso(loan.cashBefore) + " -> " + peso(loan.cashAfter))
+  );
+
+  // Only when the administrator adds cash for this loan.
+  if (loan.adminFunded > 0) {
+    wrap.append(
+      el("p", "",
+        "Admin top-up: " + peso(loan.adminFunded) +
+        " | from the fund: " + peso(loan.fundFunded)),
+      el("p", "muted",
+        "Interest is split by the cash each side put in: administrator " +
+        peso(loan.adminInterest) + " | members " + peso(loan.memberInterest))
+    );
+  }
+
+  wrap.append(
     simpleTable(
       ["#", "Due date", "Amount"],
       loan.installments.map(item =>
@@ -332,7 +363,11 @@ function buildLoanPreview(loan, form, status, reload) {
       "Borrower: " + loan.borrower + "\n" +
       "Cash to release: " + peso(loan.released) + "\n" +
       "Amount to repay: " + peso(loan.faceAmount) + "\n" +
-      "Installments: " + loan.installments.length
+      "Installments: " + loan.installments.length +
+      (loan.adminFunded > 0
+        ? "\n\nAdmin top-up: " + peso(loan.adminFunded) +
+          " (from the fund: " + peso(loan.fundFunded) + ")"
+        : "")
     );
 
     if (!ok) return;
@@ -396,6 +431,10 @@ function buildLoanCard(loan, reload) {
       " | repays " + peso(loan.faceAmount) + " | released " +
       peso(loan.released) + " | interest " + peso(loan.interest))
   );
+
+  if (loan.adminFunded > 0) {
+    card.append(el("p", "muted", "Admin top-up for this loan: " + peso(loan.adminFunded)));
+  }
 
   if (loan.collateral || loan.guarantor) {
     card.append(el("p", "muted",
