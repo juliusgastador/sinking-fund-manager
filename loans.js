@@ -135,6 +135,7 @@ async function loadLoanSection(container) {
 
   container.append(
     buildOverview(data),
+    buildTopUpReturn(data, reload),
     buildLoanForm(data, reload),
     buildLoanList(data, reload)
   );
@@ -170,6 +171,100 @@ function buildOverview(data) {
   );
 
   wrap.append(grid, rules);
+  return wrap;
+}
+
+
+/* =========================================
+   RETURN OF THE ADMIN TOP-UP
+========================================= */
+
+/**
+ * Lets the administrator take back cash added from personal savings.
+ * Shown only while the fund still owes the administrator.
+ */
+function buildTopUpReturn(data, reload) {
+  const wrap = el("div");
+
+  if (!(data.adminOwed > 0)) return wrap;
+
+  const amountInput = el("input");
+  amountInput.type = "number";
+  amountInput.min = "0.01";
+  amountInput.step = "0.01";
+  amountInput.placeholder = "Amount to return";
+
+  const dateField = dateInput(todayManila());
+  const button = el("button", "", "Return top-up");
+  button.type = "button";
+  const status = el("p", "muted");
+
+  wrap.append(
+    el("h3", "", "Return top-up to admin"),
+    el("p", "muted",
+      "The fund owes the administrator " + peso(data.adminOwed) +
+      ". You can return at most the cash that is in the fund now."),
+    field("Amount", amountInput),
+    field("Date", dateField),
+    button, status
+  );
+
+  button.addEventListener("click", async () => {
+    const amount = Number(amountInput.value);
+
+    if (!(amount > 0)) {
+      status.textContent = "Please enter the amount to return.";
+      return;
+    }
+
+    if (!dateField.value) {
+      status.textContent = "Please choose the date.";
+      return;
+    }
+
+    const request = { amount: amount, date: dateField.value };
+
+    button.disabled = true;
+    status.textContent = "Checking...";
+
+    try {
+      const preview = await apiRequest("returnAdminTopUp", {
+        idToken: getIdToken(),
+        topUpReturn: { ...request, preview: true }
+      });
+
+      const ok = window.confirm(
+        "Record the return of this top-up?\n\n" +
+        "Amount: " + peso(preview.amount) + "\n" +
+        "Date: " + niceDate(preview.date) + "\n\n" +
+        "Still owed to the administrator: " + peso(preview.owedBefore) +
+        " -> " + peso(preview.owedAfter) + "\n" +
+        "Cash in the fund: " + peso(preview.cashInHandBefore) +
+        " -> " + peso(preview.cashInHandAfter)
+      );
+
+      if (!ok) {
+        status.textContent = "";
+        button.disabled = false;
+        return;
+      }
+
+      status.textContent = "Saving...";
+
+      const result = await apiRequest("returnAdminTopUp", {
+        idToken: getIdToken(),
+        topUpReturn: { ...request, preview: false }
+      });
+
+      await reload();
+      alertDone(result.message);
+
+    } catch (error) {
+      status.textContent = "Error: " + (error.message || "Could not save.");
+      button.disabled = false;
+    }
+  });
+
   return wrap;
 }
 
