@@ -541,6 +541,8 @@ function buildLoanCard(loan, reload) {
   const status = el("p", "muted");
   status.style.whiteSpace = "pre-wrap";
 
+  card.append(buildStatementActions(loan, status));
+
   const dateField = dateInput(todayManila());
   const isActive = loan.status === "Active";
 
@@ -612,6 +614,98 @@ function buildLoanCard(loan, reload) {
 
   card.append(table, status);
   return card;
+}
+
+
+/**
+ * Buttons for the loan disclosure statement.
+ * - Loan with an email: "Send loan statement" (preview, confirm, send).
+ * - Any loan: "Download statement" (PDF, nothing is emailed).
+ * The email address is never sent from the browser; the backend
+ * uses the address saved on the loan.
+ */
+function buildStatementActions(loan, status) {
+  const row = el("p");
+  const buttons = [];
+
+  function makeButton(label, handler) {
+    const button = el("button", "", label);
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      buttons.forEach(item => { item.disabled = true; });
+      try {
+        await handler();
+      } catch (error) {
+        status.textContent = "Error: " + (error.message || "Could not do that.");
+      } finally {
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    });
+    buttons.push(button);
+    row.append(button, " ");
+  }
+
+  if (loan.hasEmail) {
+    makeButton("Send loan statement", () => sendStatementByEmail(loan, status));
+  }
+
+  makeButton("Download statement", () => downloadStatement(loan, status));
+
+  return row;
+}
+
+
+async function requestStatement(loan, mode, preview) {
+  return apiRequest("loanStatement", {
+    idToken: getIdToken(),
+    statement: { loanId: loan.loanId, mode: mode, preview: preview }
+  });
+}
+
+
+async function sendStatementByEmail(loan, status) {
+  status.textContent = "Checking...";
+  const preview = await requestStatement(loan, "email", true);
+
+  const question = "Email the loan statement?\n\n" +
+    loan.loanId + " - " + preview.borrower + "\n" +
+    "Will be sent to: " + preview.recipient +
+    (preview.alreadySentOn
+      ? "\n\nNote: a statement was already sent on " + preview.alreadySentOn + "."
+      : "");
+
+  if (!window.confirm(question)) {
+    status.textContent = "";
+    return;
+  }
+
+  status.textContent = "Sending...";
+  const result = await requestStatement(loan, "email", false);
+  status.textContent = "";
+  alertDone(result.message);
+}
+
+
+async function downloadStatement(loan, status) {
+  status.textContent = "Preparing the PDF...";
+  const result = await requestStatement(loan, "download", false);
+
+  if (!result.pdfBase64) {
+    throw new Error("The PDF was not returned.");
+  }
+
+  const bytes = Uint8Array.from(atob(result.pdfBase64), char => char.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = result.fileName || (loan.loanId + "-statement.pdf");
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+  status.textContent = "Statement downloaded.";
 }
 
 
