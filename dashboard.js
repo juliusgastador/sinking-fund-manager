@@ -123,6 +123,36 @@ function shortDate(key) {
 }
 
 /**
+ * The "Loans" block: a heading and a row of summary cards.
+ * Earnings are the members' part only.
+ */
+function createLoanSummary(loan) {
+  const wrap = createElement("div");
+  const cards = createElement("div", "summary-grid");
+
+  const overdueText = loan.overdueCount > 0
+    ? loan.overdueCount + " (" + formatPeso(loan.overdueAmount) + ")"
+    : "None";
+
+  const todayText = loan.dueTodayCount > 0
+    ? loan.dueTodayCount + " (" + formatPeso(loan.dueTodayAmount) + ")"
+    : "None";
+
+  cards.append(
+    createSummaryCard("Active loans", String(loan.activeLoans)),
+    createSummaryCard("Loans to collect", formatPeso(loan.toCollect)),
+    createSummaryCard("Overdue installments", overdueText),
+    createSummaryCard("Due today", todayText),
+    createSummaryCard("Loan earnings so far", formatPeso(loan.memberEarnings))
+  );
+
+  wrap.append(createElement("h3", "", "Loans"), cards);
+
+  return wrap;
+}
+
+
+/**
  * Draw the dashboard inside the given container.
  */
 function renderDashboard(container, data, options) {
@@ -140,6 +170,11 @@ function renderDashboard(container, data, options) {
   );
 
   container.append(summary);
+
+  // Loans (administrators only: the backend sends null for viewers).
+  if (data.loanSummary) {
+    container.append(createLoanSummary(data.loanSummary));
+  }
 
   // Members.
   container.append(createElement("h3", "", "Members"));
