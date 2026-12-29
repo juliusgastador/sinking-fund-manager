@@ -146,7 +146,7 @@ function createLoanSummary(loan) {
     createSummaryCard("Loan earnings so far", formatPeso(loan.memberEarnings))
   );
 
-  wrap.append(createElement("h3", "", "Loans"), cards);
+  wrap.append(createElement("h3", "", "Loan summary"), cards);
 
   return wrap;
 }
