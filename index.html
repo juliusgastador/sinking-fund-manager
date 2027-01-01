@@ -187,6 +187,34 @@
     #app-section h2 { font-size: 1.15em; }
     #app-section h3 { font-size: 1em; }
     #app-section .forms-grid h2 { margin-top: 0; }
+
+    /* Bottom navigation (tabs): one section at a time. */
+    body { padding-bottom: 88px; }
+
+    .tab-panel:not(.active) { display: none; }
+    #app-section .tab-panel > h2:first-child { margin-top: 0; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+      display: flex; justify-content: center;
+      background: #fff; border-top: 1px solid #dadce0;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, .08);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner { display: flex; width: 100%; max-width: 760px; }
+
+    .nav-tab {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; padding: 8px 4px 6px; border: none; background: none;
+      color: #5f6368; font-size: 11px; cursor: pointer;
+    }
+    .nav-tab svg {
+      width: 24px; height: 24px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nav-tab.active { color: #16865b; font-weight: bold; }
+    .nav-tab.active svg { stroke-width: 2.3; }
+    .nav-tab.hidden { display: none; }
   </style>
 </head>
 
@@ -211,30 +239,61 @@
         <button id="signout-button" type="button">Sign out</button>
       </div>
 
-      <p id="dashboard-status" class="muted"></p>
-      <div id="dashboard"></div>
-      <div class="forms-grid" id="admin-forms">
-        <div>
-          <h2>Record payment</h2>
-          <div id="payment-form"></div>
-        </div>
+      <!-- Home -->
+      <div class="tab-panel active" data-tab="home">
+        <p id="dashboard-status" class="muted"></p>
+        <div id="dashboard"></div>
+      </div>
 
-        <div>
-          <h2>Add member</h2>
-          <div id="member-form"></div>
-        </div>
+      <!-- Record payment (administrator only) -->
+      <div class="tab-panel" data-tab="payment" data-admin-only>
+        <h2>Record payment</h2>
+        <div id="payment-form"></div>
+      </div>
+
+      <!-- Add member (administrator only) -->
+      <div class="tab-panel" data-tab="members" data-admin-only>
+        <h2>Add member</h2>
+        <div id="member-form"></div>
       </div>
 
       <!-- Loans (administrator only) -->
-      <div class="email-section hidden" id="loan-wrapper">
+      <div class="tab-panel" data-tab="loans" data-admin-only>
         <h2>Loans</h2>
         <div id="loan-section"></div>
       </div>
 
-      <div class="email-section">
+      <!-- Member email monitoring -->
+      <div class="tab-panel" data-tab="emails">
         <h2>Member email monitoring</h2>
         <div id="email-monitor"></div>
       </div>
+
+      <!-- Bottom navigation -->
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Sections">
+        <div class="bottom-nav-inner">
+          <button type="button" class="nav-tab active" data-tab="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="payment" data-admin-only>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+            <span>Payment</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="members" data-admin-only>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg>
+            <span>Members</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="loans" data-admin-only>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.2a2.7 2.7 0 0 1 0 5.4H9.5M7.5 10h7M7.5 12.4h7"/></svg>
+            <span>Loans</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="emails">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span>Emails</span>
+          </button>
+        </div>
+      </nav>
     </section>
   </main>
 
@@ -248,6 +307,7 @@
     import { openMemberHistory } from "./history.js";
     import { loadEmailMonitor } from "./emails.js";
     import { loadLoanSection } from "./loans.js";
+    import { initTabs, setTabAccess } from "./tabs.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -258,8 +318,6 @@
     const dashboardStatus = document.getElementById("dashboard-status");
     const refreshButton = document.getElementById("refresh-button");
     const paymentContainer = document.getElementById("payment-form");
-    const adminForms = document.getElementById("admin-forms");
-    const loanWrapper = document.getElementById("loan-wrapper");
     const loanContainer = document.getElementById("loan-section");
 
     // Set after sign-in. Only administrators see the Remove button.
@@ -338,8 +396,7 @@
       loginSection.classList.add("hidden");
       appSection.classList.remove("hidden");
       currentRole = user.role;
-      adminForms.classList.toggle("hidden", currentRole !== "admin");
-      loanWrapper.classList.toggle("hidden", currentRole !== "admin");
+      setTabAccess(currentRole === "admin");
       refreshDashboard();
       refreshPaymentForm();
       showMemberForm();
@@ -358,7 +415,6 @@
       memberContainer.replaceChildren();
       emailContainer.replaceChildren();
       loanContainer.replaceChildren();
-      loanWrapper.classList.add("hidden");
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
       currentRole = null;
@@ -424,6 +480,7 @@
     refreshButton.addEventListener("click", refreshDashboard);
     document.getElementById("signout-button").addEventListener("click", signOut);
 
+    initTabs();
     initializeApp();
   </script>
 
