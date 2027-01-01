@@ -215,6 +215,33 @@
     .nav-tab.active { color: #16865b; font-weight: bold; }
     .nav-tab.active svg { stroke-width: 2.3; }
     .nav-tab.hidden { display: none; }
+
+    /* Computers: the same tabs become a side panel on the left. */
+    @media (min-width: 900px) {
+      body {
+        max-width: none;
+        margin: 40px 0;
+        padding: 0 32px 40px 242px;
+      }
+      main { max-width: 800px; margin: 0 auto; }
+
+      .bottom-nav {
+        top: 0; right: auto; bottom: 0; width: 210px;
+        justify-content: flex-start;
+        background: #fff; border-top: none; border-right: 1px solid #dadce0;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, .05);
+        padding: 24px 12px 0;
+      }
+      .bottom-nav-inner { flex-direction: column; gap: 4px; max-width: none; }
+
+      .nav-tab {
+        flex: none; flex-direction: row; justify-content: flex-start;
+        gap: 12px; padding: 12px 14px; border-radius: 8px;
+        font-size: 15px; text-align: left;
+      }
+      .nav-tab:hover { background: #f4f7f6; }
+      .nav-tab.active { background: #e6f4ec; }
+    }
   </style>
 </head>
 
