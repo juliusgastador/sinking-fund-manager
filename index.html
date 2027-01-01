@@ -216,6 +216,9 @@
     .nav-tab.active svg { stroke-width: 2.3; }
     .nav-tab.hidden { display: none; }
 
+    .settings-table td { vertical-align: top; }
+    .settings-table .settings-value { font-weight: bold; white-space: nowrap; }
+
     /* Computers: the same tabs become a side panel on the left. */
     @media (min-width: 900px) {
       body {
@@ -296,6 +299,12 @@
         <div id="email-monitor"></div>
       </div>
 
+      <!-- Settings (administrator only, read-only) -->
+      <div class="tab-panel" data-tab="settings" data-admin-only>
+        <h2>Settings</h2>
+        <div id="settings-section"></div>
+      </div>
+
       <!-- Bottom navigation -->
       <nav class="bottom-nav" id="bottom-nav" aria-label="Sections">
         <div class="bottom-nav-inner">
@@ -319,6 +328,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
             <span>Emails</span>
           </button>
+          <button type="button" class="nav-tab" data-tab="settings" data-admin-only>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <span>Settings</span>
+          </button>
         </div>
       </nav>
     </section>
@@ -335,6 +348,7 @@
     import { loadEmailMonitor } from "./emails.js";
     import { loadLoanSection } from "./loans.js";
     import { initTabs, setTabAccess } from "./tabs.js";
+    import { loadSettingsSection } from "./settings.js";
 
     const statusElement = document.getElementById("connection-status");
     const loginSection = document.getElementById("login-section");
@@ -346,6 +360,7 @@
     const refreshButton = document.getElementById("refresh-button");
     const paymentContainer = document.getElementById("payment-form");
     const loanContainer = document.getElementById("loan-section");
+    const settingsContainer = document.getElementById("settings-section");
 
     // Set after sign-in. Only administrators see the Remove button.
     let currentRole = null;
@@ -416,6 +431,21 @@
       }
     }
 
+    // Load the read-only settings (administrator only).
+    async function showSettings() {
+      if (currentRole !== "admin") {
+        settingsContainer.replaceChildren();
+        return;
+      }
+
+      try {
+        await loadSettingsSection(settingsContainer);
+      } catch (error) {
+        settingsContainer.textContent =
+          error.message || "Could not load the settings.";
+      }
+    }
+
     // Show the signed-in screen and load the dashboard.
     function showSignedIn(user) {
       loginError.textContent = "";
@@ -428,6 +458,7 @@
       refreshPaymentForm();
       showMemberForm();
       showLoans();
+      showSettings();
       loadEmailMonitor(emailContainer, {
        canSend: currentRole === "admin"
       });
@@ -442,6 +473,7 @@
       memberContainer.replaceChildren();
       emailContainer.replaceChildren();
       loanContainer.replaceChildren();
+      settingsContainer.replaceChildren();
       appSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
       currentRole = null;
