@@ -32,6 +32,10 @@ function el(tag, className, text) {
   return node;
 }
 
+// Label of the amount field, by the way the interest is taken.
+const AMOUNT_LABEL_DEDUCTED = "Amount to repay (face amount)";
+const AMOUNT_LABEL_ADDED = "Amount the borrower receives (interest is added on top)";
+
 function field(labelText, input) {
   const wrap = el("div", "field");
   const label = el("label", "", labelText);
@@ -153,7 +157,7 @@ function buildOverview(data) {
   grid.append(
     summaryCard("Cash in the fund", peso(data.fundCash)),
     summaryCard("Active loans", String(data.totals.activeLoans)),
-    summaryCard("Interest deducted", peso(data.totals.interestDeducted)),
+    summaryCard("Interest charged", peso(data.totals.interestDeducted)),
     summaryCard("Penalties received", peso(data.totals.penaltiesReceived))
   );
 
@@ -165,7 +169,8 @@ function buildOverview(data) {
   const rules = el(
     "p", "muted",
     "Interest " + percent(data.settings.interestRate) + " for " +
-    data.settings.termMonths + " months, deducted when the cash is released. " +
+    data.settings.termMonths + " months, normally deducted when the cash is released " +
+    "(added to the installments only for loans marked that way). " +
     "Late penalty " + percent(data.settings.penaltyRate) +
     " of the installment; the same installment moves to a later date."
   );
@@ -295,6 +300,11 @@ function buildLoanForm(data, reload) {
   amountInput.step = "0.01";
   amountInput.placeholder = "Amount to repay";
 
+  // Normally the interest is deducted when the cash is released. For a
+  // selected borrower it can instead be added to the installments.
+  const interestAddedInput = el("input");
+  interestAddedInput.type = "checkbox";
+
   const frequencySelect = selectInput(
     data.settings.frequencies.map(name => ({ value: name, text: name }))
   );
@@ -312,6 +322,7 @@ function buildLoanForm(data, reload) {
   const topUpInput = el("input");
   topUpInput.type = "checkbox";
 
+  const amountField = field(AMOUNT_LABEL_DEDUCTED, amountInput);
   const memberField = field("Member", memberSelect);
   const nameField = field("Borrower name", nameInput);
   const contactField = field("Contact number (required for non-member)", contactInput);
@@ -329,7 +340,8 @@ function buildLoanForm(data, reload) {
     field("Borrower type", typeSelect),
     memberField, nameField, contactField,
     field("Email", emailInput),
-    field("Amount to repay (face amount)", amountInput),
+    amountField,
+    field("Add the interest to the installments (the borrower receives the full amount)", interestAddedInput),
     field("Payment frequency", frequencySelect),
     field("Loan date", dateField),
     collateralField,
@@ -352,6 +364,18 @@ function buildLoanForm(data, reload) {
   typeSelect.addEventListener("change", refreshType);
   refreshType();
 
+  // The amount means something different in each way of taking interest.
+  interestAddedInput.addEventListener("change", () => {
+    amountField.querySelector("label").firstChild.textContent =
+      interestAddedInput.checked ? AMOUNT_LABEL_ADDED : AMOUNT_LABEL_DEDUCTED;
+    amountInput.placeholder =
+      interestAddedInput.checked ? "Amount the borrower receives" : "Amount to repay";
+
+    // An old preview no longer matches the form.
+    previewArea.replaceChildren();
+    status.textContent = "";
+  });
+
   function readForm() {
     const isMember = typeSelect.value === "Member";
 
@@ -366,7 +390,8 @@ function buildLoanForm(data, reload) {
       collateral: isMember ? "" : collateralInput.value,
       guarantor: guarantorSelect.value,
       notes: notesInput.value,
-      useAdminTopUp: topUpInput.checked
+      useAdminTopUp: topUpInput.checked,
+      interestAdded: interestAddedInput.checked
     };
   }
 
@@ -424,6 +449,11 @@ function buildLoanPreview(loan, form, status, reload) {
     el("p", "",
       "Repays " + peso(loan.faceAmount) + " | interest " + peso(loan.interest) +
       " | cash released " + peso(loan.released)),
+    ...(loan.interestMode === "Added"
+      ? [el("p", "muted",
+          "Interest is ADDED to the installments: the borrower receives " +
+          peso(loan.released) + " and repays " + peso(loan.faceAmount) + ".")]
+      : []),
     el("p", "muted",
       "Fund cash: " + peso(loan.cashBefore) + " -> " + peso(loan.cashAfter))
   );
@@ -458,6 +488,7 @@ function buildLoanPreview(loan, form, status, reload) {
       "Borrower: " + loan.borrower + "\n" +
       "Cash to release: " + peso(loan.released) + "\n" +
       "Amount to repay: " + peso(loan.faceAmount) + "\n" +
+      (loan.interestMode === "Added" ? "Interest: added to the installments\n" : "") +
       "Installments: " + loan.installments.length +
       (loan.adminFunded > 0
         ? "\n\nAdmin top-up: " + peso(loan.adminFunded) +
@@ -524,7 +555,8 @@ function buildLoanCard(loan, reload) {
     el("p", "muted",
       "Loan date " + niceDate(loan.loanDate) + " | " + loan.frequency +
       " | repays " + peso(loan.faceAmount) + " | released " +
-      peso(loan.released) + " | interest " + peso(loan.interest))
+      peso(loan.released) + " | interest " + peso(loan.interest) +
+      (loan.interestMode === "Added" ? " (added to installments)" : ""))
   );
 
   if (loan.adminFunded > 0) {
